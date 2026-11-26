@@ -4,12 +4,12 @@
   "type": "module",
   "workspaces": [
     "frontend",
-    "backend"
+    "api"
   ],
   "scripts": {
     "dev:frontend": "npm run dev -w frontend",
-    "dev:backend": "npm run dev -w backend",
-    "build": "npm run build -w frontend"
+    "build": "npm run build -w frontend",
+    "dev:api": "npm run dev -w api"
   },
   "engines": {
     "node": "24.x"

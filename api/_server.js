@@ -1,6 +1,6 @@
-// Local development entry point. On Vercel, app.js is used directly.
+// Local development entry point. On Vercel, index.js is used directly.
 import 'dotenv/config'
-import app from './app.js'
+import app from './index.js'
 
 const port = process.env.PORT || 3000
 

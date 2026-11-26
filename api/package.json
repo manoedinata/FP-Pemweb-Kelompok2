@@ -1,10 +1,10 @@
 {
-  "name": "backend",
+  "name": "api",
   "version": "1.0.0",
-  "main": "src/app.js",
+  "main": "index.js",
   "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
+    "dev": "node --watch _server.js",
+    "start": "node _server.js",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio"
