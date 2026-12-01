@@ -2,7 +2,7 @@
 CREATE SCHEMA IF NOT EXISTS "public";
 
 -- CreateEnum
-CREATE TYPE "Role" AS ENUM ('USER', 'ADMIN');
+CREATE TYPE "Role" AS ENUM ('STUDENT', 'ADMIN');
 
 -- CreateEnum
 CREATE TYPE "OrgRole" AS ENUM ('OWNER', 'MEMBER');
@@ -11,13 +11,13 @@ CREATE TYPE "OrgRole" AS ENUM ('OWNER', 'MEMBER');
 CREATE TYPE "InviteStatus" AS ENUM ('PENDING', 'ACCEPTED', 'DECLINED');
 
 -- CreateEnum
-CREATE TYPE "ActivityCategory" AS ENUM ('EVENT', 'BEASISWA', 'SEMINAR', 'LOMBA');
+CREATE TYPE "ActivityCategory" AS ENUM ('EVENT', 'SCHOLARSHIP', 'SEMINAR', 'COMPETITION');
 
 -- CreateEnum
-CREATE TYPE "RegistrationStatus" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED');
+CREATE TYPE "RegistrationStatus" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED', 'COMPLETED', 'CANCELLED');
 
 -- CreateEnum
-CREATE TYPE "AchievementLevel" AS ENUM ('JURUSAN', 'INSTITUT', 'REGIONAL', 'NASIONAL', 'INTERNASIONAL');
+CREATE TYPE "AchievementLevel" AS ENUM ('DEPARTMENT', 'INSTITUTE', 'REGIONAL', 'NATIONAL', 'INTERNATIONAL');
 
 -- CreateEnum
 CREATE TYPE "AchievementStatus" AS ENUM ('PENDING', 'VERIFIED', 'REJECTED');
@@ -29,10 +29,10 @@ CREATE TABLE "User" (
     "nrp" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "passwordHash" TEXT NOT NULL,
-    "role" "Role" NOT NULL DEFAULT 'USER',
+    "role" "Role" NOT NULL DEFAULT 'STUDENT',
     "isActive" BOOLEAN NOT NULL DEFAULT true,
     "department" TEXT,
-    "batch" INTEGER,
+    "batchYear" INTEGER,
     "phone" TEXT,
     "photoUrl" TEXT,
     "bio" TEXT,
@@ -134,7 +134,7 @@ CREATE TABLE "Achievement" (
     "userId" INTEGER NOT NULL,
     "title" TEXT NOT NULL,
     "competitionName" TEXT NOT NULL,
-    "organizer" TEXT NOT NULL,
+    "competitionOrganizer" TEXT NOT NULL,
     "level" "AchievementLevel" NOT NULL,
     "rank" TEXT NOT NULL,
     "date" TIMESTAMP(3) NOT NULL,
@@ -144,6 +144,7 @@ CREATE TABLE "Achievement" (
     "status" "AchievementStatus" NOT NULL DEFAULT 'PENDING',
     "rejectionReason" TEXT,
     "reviewedAt" TIMESTAMP(3),
+    "verifiedById" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -227,4 +228,7 @@ ALTER TABLE "Bookmark" ADD CONSTRAINT "Bookmark_userId_fkey" FOREIGN KEY ("userI
 
 -- AddForeignKey
 ALTER TABLE "Achievement" ADD CONSTRAINT "Achievement_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Achievement" ADD CONSTRAINT "Achievement_verifiedById_fkey" FOREIGN KEY ("verifiedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
