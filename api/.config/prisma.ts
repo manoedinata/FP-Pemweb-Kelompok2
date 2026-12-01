@@ -9,6 +9,7 @@ export default defineConfig({
     path: "../prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // migrasi butuh koneksi direct; fallback ke DATABASE_URL kalau DIRECT_URL tidak diset
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });
