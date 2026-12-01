@@ -1,12 +1,213 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum OrgRole {
+  OWNER
+  MEMBER
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum ActivityCategory {
+  EVENT
+  SCHOLARSHIP
+  SEMINAR
+  COMPETITION
+}
+
+// Daftar ulang setelah CANCELLED = update baris yang sama ke PENDING (karena @@unique([activityId, userId]))
+enum RegistrationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum AchievementLevel {
+  DEPARTMENT
+  INSTITUTE
+  REGIONAL
+  NATIONAL
+  INTERNATIONAL
+}
+
+enum AchievementStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  nrp          String   @unique
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STUDENT)
+  isActive     Boolean  @default(true)
+  department   String?
+  batchYear    Int? // angkatan
+  phone        String?
+  photoUrl     String?
+  bio          String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships          OrganizationMember[]
+  invites              OrganizationInvite[] @relation("Invitee")
+  sentInvites          OrganizationInvite[] @relation("Inviter")
+  registrations        Registration[]
+  bookmarks            Bookmark[]
+  achievements         Achievement[]        @relation("AchievementOwner")
+  verifiedAchievements Achievement[]        @relation("AchievementVerifier")
+  createdActivities    Activity[]
+}
+
+model Organization {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  description String?
+  logoUrl     String?
+  contact     String?
+  isHidden    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members    OrganizationMember[]
+  invites    OrganizationInvite[]
+  activities Activity[]
+}
+
+model OrganizationMember {
+  organizationId Int
+  userId         Int
+  role           OrgRole  @default(MEMBER)
+  joinedAt       DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@index([userId])
+}
+
+model OrganizationInvite {
+  id             Int          @id @default(autoincrement())
+  organizationId Int
+  userId         Int // undangan via email, tapi email wajib sudah punya akun
+  invitedById    Int
+  status         InviteStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+  respondedAt    DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation("Invitee", fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy    User         @relation("Inviter", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([userId, status])
+}
+
+model Activity {
+  id                   Int              @id @default(autoincrement())
+  organizationId       Int
+  createdById          Int?
+  title                String
+  category             ActivityCategory
+  posterUrl            String?
+  summary              String
+  description          String
+  requirements         String?
+  startDate            DateTime
+  endDate              DateTime?
+  location             String? // lokasi fisik atau link online
+  registrationEnabled  Boolean          @default(false) // pendaftaran internal
+  registrationClosed   Boolean          @default(false) // ditutup manual oleh Penyelenggara
+  registrationDeadline DateTime?
+  quota                Int? // null = tanpa batas
+  externalUrl          String?
+  contactPerson        String?
+  isHidden             Boolean          @default(false)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy     User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  registrations Registration[]
+  bookmarks     Bookmark[]
+
+  @@index([category, startDate])
+  @@index([organizationId])
+}
+
+model Registration {
+  id            Int                @id @default(autoincrement())
+  activityId    Int
+  userId        Int
+  status        RegistrationStatus @default(PENDING)
+  note          String?
+  organizerNote String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  // Restrict: kegiatan yang sudah punya pendaftar tidak boleh dihapus
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, userId])
+  @@index([userId, status])
+}
+
+model Bookmark {
+  activityId Int
+  userId     Int
+  createdAt  DateTime @default(now())
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([activityId, userId])
+  @@index([userId])
+}
+
+model Achievement {
+  id                   Int               @id @default(autoincrement())
+  userId               Int
+  title                String
+  competitionName      String
+  competitionOrganizer String // penyelenggara lomba
+  level                AchievementLevel
+  rank                 String // peringkat, mis. "Juara 1"
+  date                 DateTime
+  description          String?
+  photoUrl             String?
+  certificateUrl       String
+  status               AchievementStatus @default(PENDING)
+  rejectionReason      String?
+  reviewedAt           DateTime?
+  verifiedById         Int?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  user       User  @relation("AchievementOwner", fields: [userId], references: [id], onDelete: Cascade)
+  verifiedBy User? @relation("AchievementVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([status, level])
+  @@index([userId])
 }
