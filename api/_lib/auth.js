@@ -39,22 +39,24 @@ export async function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Silakan login terlebih dahulu' })
   }
   req.user = user
-  // return so async callbacks from requireAdmin/requireOrgMember propagate errors to their .catch
-  return next()
+  next()
 }
 
-export function requireAdmin(req, res, next) {
-  requireAuth(req, res, () => {
+// Express 5 runs middleware arrays in order and forwards errors from async middleware itself
+export const requireAdmin = [
+  requireAuth,
+  (req, res, next) => {
     if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Khusus admin' })
     next()
-  }).catch(next)
-}
+  },
+]
 
 // Organization id comes from req.params.id (routes like /api/organizations/:id/...).
 // role = 'OWNER' restricts to owners; omitted = any member. Sets req.membership.
 export function requireOrgMember(role) {
-  return (req, res, next) => {
-    requireAuth(req, res, async () => {
+  return [
+    requireAuth,
+    async (req, res, next) => {
       const organizationId = Number(req.params.id)
       if (!Number.isInteger(organizationId)) return res.status(404).json({ error: 'Penyelenggara tidak ditemukan' })
       const membership = await prisma.organizationMember.findUnique({
@@ -65,6 +67,6 @@ export function requireOrgMember(role) {
       }
       req.membership = membership
       next()
-    }).catch(next)
-  }
+    },
+  ]
 }
