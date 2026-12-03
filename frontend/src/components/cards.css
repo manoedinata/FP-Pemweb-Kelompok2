@@ -1,0 +1,38 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+}
+
+.card-image { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #e8f0fa; }
+/* activity posters are landscape so activity rows stay short; achievement photos stay square */
+.card-image.poster { aspect-ratio: 4 / 3; }
+.card-image-empty { display: flex; align-items: center; justify-content: center; color: #0b4f9c; font-weight: 600; }
+
+.card-body { display: flex; flex: 1; flex-direction: column; gap: 0.35rem; padding: 0.75rem; }
+.card-title { margin: 0; font-size: 1rem; line-height: 1.3; }
+.card-meta { margin: 0; color: #666; font-size: 0.85rem; }
+.card-rank { margin: 0; color: #0b4f9c; font-size: 0.8rem; font-weight: 600; }
+
+/* summary clamped to 3 lines so cards in a row stay the same height */
+.card-text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.card-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; }
+
+.card-link { color: inherit; text-decoration: none; }
+.card-link::after { content: ''; position: absolute; inset: 0; }
+.card-link:hover { text-decoration: underline; }
+.card-link:focus-visible { outline: none; }
+.card:has(.card-link:focus-visible) { outline: 2px solid #0b4f9c; outline-offset: 2px; }

@@ -1,0 +1,43 @@
+.scroller { position: relative; }
+
+.scroller-track {
+  display: flex;
+  gap: 1rem;
+  padding: 0.25rem 0.25rem 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0.25rem;
+  overscroll-behavior-x: contain;
+  /* arrows, drag, keys and swipe already scroll the row */
+  scrollbar-width: none;
+}
+.scroller-track:focus-visible { outline: 2px solid #0b4f9c; outline-offset: 2px; border-radius: 6px; }
+.scroller-track.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+
+.scroller-item { flex: 0 0 min(240px, 75%); scroll-snap-align: start; }
+
+/* arrow buttons only where a mouse can hover; touch users swipe */
+.scroller-button {
+  display: none;
+  position: absolute;
+  top: 40%;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b4f9c;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+}
+.scroller-button.prev { left: -12px; }
+.scroller-button.next { right: -12px; }
+.scroller-button:disabled { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .scroller-button { display: block; }
+  .scroller-button:disabled { display: none; }
+}
