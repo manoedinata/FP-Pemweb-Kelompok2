@@ -1,0 +1,80 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background: #fafafa;
+}
+
+#root { display: flex; flex-direction: column; min-height: 100vh; }
+
+a { color: #0b4f9c; }
+
+.container { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 1rem; }
+
+.button, .navbar button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #0b4f9c;
+  border-radius: 6px;
+  background: #0b4f9c;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Navbar: stacked menu behind a toggle on mobile, one row from 1100px */
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.logo { font-weight: 700; font-size: 1.15rem; text-decoration: none; white-space: nowrap; }
+
+.nav-menu { display: none; flex-basis: 100%; flex-direction: column; gap: 0.75rem; }
+.nav-menu.open { display: flex; }
+
+.nav-menu input { width: 100%; padding: 0.4rem 0.6rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+
+.nav-right { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+
+.nav-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.nav-links a, .user-menu-items a { text-decoration: none; color: inherit; }
+.nav-links a.active { color: #0b4f9c; font-weight: 600; }
+
+.user-menu { position: relative; }
+.user-menu summary { cursor: pointer; white-space: nowrap; }
+.user-menu-items { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0; }
+
+@media (min-width: 1100px) {
+  /* logo | search | links: equal side columns keep the search bar centered */
+  .navbar { display: grid; grid-template-columns: 1fr minmax(200px, 360px) 1fr; }
+  .menu-toggle { display: none; }
+  .nav-menu, .nav-menu.open { display: contents; }
+  .nav-right { justify-self: end; flex-direction: row; align-items: center; gap: 1.25rem; }
+  .nav-links { flex-wrap: nowrap; white-space: nowrap; }
+  .user-menu-items {
+    position: absolute;
+    right: 0;
+    min-width: 160px;
+    padding: 0.75rem;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+  }
+}
+
+/* Dashboard / Admin tab navigation wraps onto a second row on narrow screens */
+.tabs { display: flex; flex-wrap: wrap; gap: 0 0.5rem; border-bottom: 1px solid #ddd; margin-bottom: 1rem; }
+.tabs a { padding: 0.5rem 0.75rem; white-space: nowrap; text-decoration: none; color: inherit; border-bottom: 2px solid transparent; }
+.tabs a.active { border-bottom-color: #0b4f9c; color: #0b4f9c; font-weight: 600; }
+
+.footer { padding: 1rem; text-align: center; color: #666; border-top: 1px solid #ddd; background: #fff; }
