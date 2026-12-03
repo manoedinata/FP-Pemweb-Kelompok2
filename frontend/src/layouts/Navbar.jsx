@@ -90,7 +90,7 @@ export default function Navbar() {
           ref={searchRef}
           type="search"
           name="q"
-          placeholder="Cari kegiatan..."
+          placeholder="Cari kegiatan"
           aria-label="Cari kegiatan"
           aria-keyshortcuts="/ Control+K Meta+K"
         />

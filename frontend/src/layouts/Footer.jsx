@@ -11,7 +11,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-brand">
           <Link to="/" className="logo">StudentHub ITS</Link>
-          <p>Info event, beasiswa, seminar, lomba, dan prestasi mahasiswa ITS dalam satu tempat.</p>
+          <p>Info event, beasiswa, seminar, lomba, dan prestasi mahasiswa ITS dalam satu tempat</p>
         </div>
         <nav className="footer-links" aria-label="Jelajahi">
           <h2>Jelajahi</h2>

@@ -1,3 +1,3 @@
-.empty-state { padding: 2.5rem 1rem; text-align: center; color: #666; border: 1px dashed #ccc; border-radius: 8px; }
-.empty-state-title { margin: 0; color: #1a1a1a; font-weight: 600; }
+.empty-state { padding: 2.5rem 1rem; color: var(--text-secondary); text-align: center; border: 1px dashed var(--border); border-radius: var(--radius-card); }
+.empty-state-title { margin: 0; color: var(--text); font-weight: 500; }
 .empty-state-body { margin-top: 0.5rem; }
