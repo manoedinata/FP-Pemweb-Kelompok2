@@ -25,6 +25,7 @@ import ActivityRegistrants from './pages/dashboard/ActivityRegistrants.jsx'
 import AchievementQueue from './pages/admin/AchievementQueue.jsx'
 import Moderation from './pages/admin/Moderation.jsx'
 import Users from './pages/admin/Users.jsx'
+import { CATEGORIES } from './lib/categories.js'
 
 export const router = createBrowserRouter([
   {
@@ -33,10 +34,14 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       // /cari?q= is the navbar search: same page as a category, without a category filter
-      { path: 'cari', element: <Category /> },
-      { path: 'kategori/:kategori', element: <Category /> },
+      { path: 'cari', element: <Category />, handle: { title: () => 'Cari' } },
+      {
+        path: 'kategori/:kategori',
+        element: <Category />,
+        handle: { title: (params) => CATEGORIES.find((c) => c.slug === params.kategori)?.label },
+      },
       { path: 'kegiatan/:id', element: <ActivityDetail /> },
-      { path: 'apresiasits', element: <Achievements /> },
+      { path: 'apresiasits', element: <Achievements />, handle: { title: () => 'ApresiasITS' } },
       { path: 'apresiasits/:id', element: <AchievementDetail /> },
       { path: 'penyelenggara/:slug', element: <OrganizationProfile /> },
       { path: 'u/:id', element: <UserProfile /> },
