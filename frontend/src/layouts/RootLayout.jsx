@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router'
 import Navbar from './Navbar.jsx'
+import Footer from './Footer.jsx'
 
 export default function RootLayout() {
   const { pathname } = useLocation()
@@ -10,9 +11,7 @@ export default function RootLayout() {
       <main className="container">
         <Outlet />
       </main>
-      <footer className="footer">
-        <p>StudentHub ITS</p>
-      </footer>
+      <Footer />
     </>
   )
 }

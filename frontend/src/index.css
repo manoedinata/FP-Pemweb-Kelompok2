@@ -14,7 +14,7 @@ a { color: #0b4f9c; }
 
 .container { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 1rem; }
 
-.button, .navbar button {
+.button {
   padding: 0.4rem 0.9rem;
   border: 1px solid #0b4f9c;
   border-radius: 6px;
@@ -25,8 +25,9 @@ a { color: #0b4f9c; }
   cursor: pointer;
 }
 
-/* Navbar: stacked menu behind a toggle on mobile, one row from 1100px */
+/* Navbar, mobile first: logo + search/avatar/menu buttons; search opens a bar below, Menu a dropdown list */
 .navbar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -39,37 +40,144 @@ a { color: #0b4f9c; }
 
 .logo { font-weight: 700; font-size: 1.15rem; text-decoration: none; white-space: nowrap; }
 
-.nav-menu { display: none; flex-basis: 100%; flex-direction: column; gap: 0.75rem; }
+.nav-right { display: flex; align-items: center; gap: 0.5rem; }
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #0b4f9c;
+  font: inherit;
+  cursor: pointer;
+}
+.icon-button[aria-expanded="true"] { background: #e8f0fa; border-color: #0b4f9c; }
+
+/* search bar sits on its own row under the navbar on mobile */
+.nav-search { display: none; position: relative; order: 1; flex-basis: 100%; }
+.nav-search.open { display: block; }
+.nav-search input { width: 100%; padding: 0.4rem 2.2rem 0.4rem 0.6rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+
+/* keyboard shortcut hint, hidden once the field has focus */
+.search-hint {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 0.4rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  color: #666;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.nav-search:focus-within .search-hint { display: none; }
+
+.nav-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  flex-direction: column;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.08);
+}
 .nav-menu.open { display: flex; }
 
-.nav-menu input { width: 100%; padding: 0.4rem 0.6rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+.nav-links { display: flex; flex-direction: column; }
 
-.nav-right { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
-
-.nav-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
-.nav-links a, .user-menu-items a { text-decoration: none; color: inherit; }
+/* every dropdown row (links, Logout, Login) looks the same */
+.nav-links a, .nav-menu > .button, .menu-account a, .menu-account button, .user-menu-items a, .user-menu-items button {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-top: 1px solid #eee;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
 .nav-links a.active { color: #0b4f9c; font-weight: 600; }
 
+.avatar-button { display: flex; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.avatar-button[aria-expanded="true"] { outline: 2px solid #0b4f9c; outline-offset: 2px; }
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0b4f9c;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.desktop-only { display: none; }
+.menu-account { display: flex; flex-direction: column; border-top: 1px solid #ddd; }
+
 .user-menu { position: relative; }
-.user-menu summary { cursor: pointer; white-space: nowrap; }
-.user-menu-items { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0; }
+.user-menu-items {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 10;
+  flex-direction: column;
+  min-width: 240px;
+  max-width: calc(100vw - 2rem);
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.08);
+  overflow: hidden;
+}
+.user-menu.open .user-menu-items { display: flex; }
+.user-menu-items a, .user-menu-items button { padding: 0.5rem 1rem; }
+.account-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; overflow-wrap: anywhere; }
+.account-header .avatar { flex-shrink: 0; }
+.account-header div { display: flex; flex-direction: column; min-width: 0; }
+.account-header div span { color: #666; font-size: 0.85rem; }
 
 @media (min-width: 1100px) {
   /* logo | search | links: equal side columns keep the search bar centered */
-  .navbar { display: grid; grid-template-columns: 1fr minmax(200px, 360px) 1fr; }
-  .menu-toggle { display: none; }
-  .nav-menu, .nav-menu.open { display: contents; }
-  .nav-right { justify-self: end; flex-direction: row; align-items: center; gap: 1.25rem; }
-  .nav-links { flex-wrap: nowrap; white-space: nowrap; }
-  .user-menu-items {
-    position: absolute;
-    right: 0;
-    min-width: 160px;
-    padding: 0.75rem;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+  /* content capped at 1280px and centered, never closer than 2rem to the window edge */
+  .navbar {
+    display: grid;
+    grid-template-columns: 1fr minmax(200px, 320px) 1fr;
+    padding-inline: max(2rem, calc((100% - 1280px) / 2));
   }
+  .mobile-only { display: none; }
+  .desktop-only { display: block; }
+  .nav-search, .nav-search.open { display: block; order: 0; }
+  .nav-right { justify-self: end; gap: 1rem; }
+
+  .nav-menu, .nav-menu.open {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    border: 0;
+    box-shadow: none;
+  }
+  .nav-links { flex-direction: row; gap: 0.9rem; white-space: nowrap; }
+  .nav-links a { padding: 0; border: 0; }
+  .nav-menu > .button { padding: 0.4rem 0.9rem; border: 1px solid #0b4f9c; border-radius: 6px; background: #0b4f9c; color: #fff; }
 }
 
 /* Dashboard / Admin tab navigation wraps onto a second row on narrow screens */
@@ -77,4 +185,23 @@ a { color: #0b4f9c; }
 .tabs a { padding: 0.5rem 0.75rem; white-space: nowrap; text-decoration: none; color: inherit; border-bottom: 2px solid transparent; }
 .tabs a.active { border-bottom-color: #0b4f9c; color: #0b4f9c; font-weight: 600; }
 
-.footer { padding: 1rem; text-align: center; color: #666; border-top: 1px solid #ddd; background: #fff; }
+/* Footer: brand + two link columns, stacked on mobile; same width as the navbar on desktop */
+.footer { padding: 2rem 1rem 1rem; color: #555; border-top: 1px solid #ddd; background: #fff; }
+.footer-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.footer-brand { grid-column: 1 / -1; }
+.footer-brand p { max-width: 36ch; margin: 0.5rem 0 0; }
+.footer-links { display: flex; flex-direction: column; gap: 0.4rem; }
+.footer-links h2 { margin: 0 0 0.25rem; color: #1a1a1a; font-size: 0.95rem; }
+.footer-links a { color: inherit; text-decoration: none; }
+.footer-links a:hover { color: #0b4f9c; text-decoration: underline; }
+.footer-bottom { margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #eee; font-size: 0.85rem; text-align: center; }
+
+@media (min-width: 640px) {
+  .footer-inner { grid-template-columns: 2fr 1fr 1fr; }
+  .footer-brand { grid-column: auto; }
+}
+
+@media (min-width: 1100px) {
+  .footer { padding-inline: max(2rem, calc((100% - 1280px) / 2)); }
+  .footer-bottom { text-align: left; }
+}
