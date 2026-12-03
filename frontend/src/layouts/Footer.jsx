@@ -3,39 +3,40 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import { CATEGORIES } from '../lib/categories.js'
 
 const YEAR = new Date().getFullYear()
+const LINK = 'text-inherit no-underline hover:text-accent'
 
 export default function Footer() {
   const { user } = useAuth()
   return (
-    <footer className="footer">
-      <div className="footer-inner">
-        <div className="footer-brand">
-          <Link to="/" className="logo">StudentHub ITS</Link>
-          <p>Info event, beasiswa, seminar, lomba, dan prestasi mahasiswa ITS dalam satu tempat</p>
+    <footer className="border-t border-hairline bg-surface px-4 pt-8 pb-4 text-fg-secondary nav:px-[max(2rem,calc((100%-1280px)/2))]">
+      <div className="grid grid-cols-2 gap-6 sm:grid-cols-[2fr_1fr_1fr]">
+        <div className="col-span-full sm:col-span-1">
+          <Link to="/" className="text-lg font-semibold text-accent no-underline">StudentHub ITS</Link>
+          <p className="mt-2 max-w-[36ch]">Info event, beasiswa, seminar, lomba, dan prestasi mahasiswa ITS dalam satu tempat</p>
         </div>
-        <nav className="footer-links" aria-label="Jelajahi">
-          <h2>Jelajahi</h2>
+        <nav className="flex flex-col gap-2" aria-label="Jelajahi">
+          <h2 className="m-0 mb-1 text-[15px] text-fg">Jelajahi</h2>
           {CATEGORIES.map((c) => (
-            <Link key={c.slug} to={`/kategori/${c.slug}`}>{c.label}</Link>
+            <Link className={LINK} key={c.slug} to={`/kategori/${c.slug}`}>{c.label}</Link>
           ))}
-          <Link to="/apresiasits">ApresiasITS</Link>
+          <Link className={LINK} to="/apresiasits">ApresiasITS</Link>
         </nav>
-        <nav className="footer-links" aria-label="Akun">
-          <h2>Akun</h2>
+        <nav className="flex flex-col gap-2" aria-label="Akun">
+          <h2 className="m-0 mb-1 text-[15px] text-fg">Akun</h2>
           {user ? (
             <>
-              <Link to="/dashboard">Dashboard</Link>
-              <Link to="/profil">Profil Saya</Link>
+              <Link className={LINK} to="/dashboard">Dashboard</Link>
+              <Link className={LINK} to="/profil">Profil Saya</Link>
             </>
           ) : (
             <>
-              <Link to="/login">Login</Link>
-              <Link to="/register">Daftar</Link>
+              <Link className={LINK} to="/login">Login</Link>
+              <Link className={LINK} to="/register">Daftar</Link>
             </>
           )}
         </nav>
       </div>
-      <p className="footer-bottom">&copy; {YEAR} StudentHub ITS</p>
+      <p className="mt-8 border-t border-hairline pt-4 text-center text-[13px] text-fg-muted nav:text-left">&copy; {YEAR} StudentHub ITS</p>
     </footer>
   )
 }

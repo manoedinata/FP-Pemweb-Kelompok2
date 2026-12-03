@@ -1,303 +1,84 @@
-/* Design tokens: one neutral ramp, three text roles, one accent (the existing StudentHub blue) */
-:root {
-  --page: #fafafa;
-  --surface: #ffffff;
-  --raised: #f4f4f5;
-  --text: #171717;
-  --text-secondary: #525252;
-  --text-muted: #737373;
-  --hairline: rgb(23 23 23 / 0.08);
-  --border: rgb(23 23 23 / 0.16); /* inputs and controls need a visible edge */
-  --accent: #0b4f9c;
-  --accent-hover: #093f7d;
-  --accent-soft: #e8f0fa;
+@import 'tailwindcss';
+
+/* Design tokens (see DESIGN.md): one neutral ramp, three text roles, one accent (StudentHub blue) */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-page: #fafafa;
+  --color-surface: #ffffff;
+  --color-raised: #f4f4f5;
+  --color-fg: #171717;
+  --color-fg-secondary: #525252;
+  --color-fg-muted: #737373;
+  --color-hairline: rgb(23 23 23 / 0.08);
+  --color-border: rgb(23 23 23 / 0.16); /* inputs and controls need a visible edge */
+  --color-accent: #0b4f9c;
+  --color-accent-hover: #093f7d;
+  --color-accent-soft: #e8f0fa;
+
+  /* status badges only: these colors carry meaning */
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fff4d6;
+  --color-success: #1a6b36;
+  --color-success-soft: #ddf4e4;
+  --color-danger: #a12020;
+  --color-danger-soft: #fde4e4;
 
   --radius-tag: 6px;
   --radius-control: 8px;
   --radius-card: 12px;
 
   --shadow-float: 0 8px 24px rgb(0 0 0 / 0.06);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
 
-*, *::before, *::after { box-sizing: border-box; }
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-menu-in: menu-in 180ms var(--ease-soft);
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--text);
-  background: var(--page);
-}
+  /* the navbar switches to its one-row desktop layout here */
+  --breakpoint-nav: 68.75rem;
 
-#root { display: flex; flex-direction: column; min-height: 100vh; }
-
-h1, h2, h3 { font-weight: 500; line-height: 1.2; }
-h1 { margin: 0 0 1.5rem; font-size: 1.75rem; }
-h2 { margin: 2rem 0 1rem; font-size: 1.25rem; }
-
-a { color: var(--accent); transition: color 150ms var(--ease); }
-a:hover { color: var(--accent-hover); }
-
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* main content shares the navbar/footer width: 1rem gutters on small screens, 2rem and max 1280px from 1100px */
-.container { flex: 1; width: 100%; max-width: calc(1280px + 4rem); margin: 0 auto; padding: 2rem 1rem; }
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 1rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-control);
-  background: var(--accent);
-  color: #fff;
-  font: inherit;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
-}
-.button:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
-.button:active { transform: scale(0.98); }
-
-/* Navbar, mobile first: logo + search/avatar/menu buttons; search opens a bar below, Menu a dropdown list */
-.navbar {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.logo { color: var(--accent); font-size: 1.125rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-
-.nav-right { display: flex; align-items: center; gap: 0.5rem; }
-
-.icon-button {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: inherit;
-  cursor: pointer;
-  transition: background-color 150ms var(--ease), color 150ms var(--ease);
-}
-.icon-button:hover { background: var(--raised); color: var(--text); }
-.icon-button[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-
-/* search bar sits on its own row under the navbar on mobile */
-.nav-search { display: none; position: relative; order: 1; flex-basis: 100%; }
-.nav-search.open { display: block; }
-.nav-search input {
-  width: 100%;
-  height: 36px;
-  padding: 0 2.25rem 0 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-}
-.nav-search input::placeholder { color: var(--text-muted); }
-.nav-search input:focus-visible { outline-offset: 0; border-color: var(--accent); }
-
-/* keyboard shortcut hint as a keycap, hidden once the field has focus */
-.search-hint {
-  position: absolute;
-  right: 0.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  min-width: 20px;
-  padding: 0 0.375rem;
-  border: 1px solid var(--border);
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  text-align: center;
-  pointer-events: none;
-}
-.nav-search:focus-within .search-hint { display: none; }
-
-.nav-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  flex-direction: column;
-  background: var(--surface);
-  border-bottom: 1px solid var(--hairline);
-  box-shadow: var(--shadow-float);
-}
-.nav-menu.open { display: flex; animation: menu-in 180ms var(--ease); }
-
-.nav-links { display: flex; flex-direction: column; }
-
-/* every dropdown row (links, Logout, Login) looks the same */
-.nav-links a, .nav-menu > .button, .menu-account a, .menu-account button, .user-menu-items a, .user-menu-items button {
-  display: block;
-  width: 100%;
-  height: auto;
-  padding: 0.75rem 1rem;
-  border: 0;
-  border-top: 1px solid var(--hairline);
-  border-radius: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 150ms var(--ease), color 150ms var(--ease);
-}
-.nav-links a:hover, .menu-account a:hover, .menu-account button:hover, .user-menu-items a:hover, .user-menu-items button:hover {
-  background: var(--raised);
-  color: var(--text);
-}
-.nav-links a.active { color: var(--accent); font-weight: 500; }
-
-.avatar-button { display: flex; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.avatar-button[aria-expanded="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.desktop-only { display: none; }
-.menu-account { display: flex; flex-direction: column; border-top: 1px solid var(--hairline); }
-
-.user-menu { position: relative; }
-.user-menu-items {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.5rem);
-  z-index: 10;
-  flex-direction: column;
-  min-width: 240px;
-  max-width: calc(100vw - 2rem);
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-float);
-  overflow: hidden;
-}
-.user-menu.open .user-menu-items { display: flex; animation: menu-in 180ms var(--ease); }
-.user-menu-items a, .user-menu-items button { padding: 0.5rem 1rem; }
-.account-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; overflow-wrap: anywhere; }
-.account-header .avatar { flex-shrink: 0; }
-.account-header div { display: flex; flex-direction: column; min-width: 0; }
-.account-header strong { font-weight: 500; }
-.account-header div span { color: var(--text-secondary); font-size: 0.8125rem; }
-
-/* dropdowns fade in and drop a few pixels from where they open */
-@keyframes menu-in {
-  from { opacity: 0; transform: translateY(-4px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-menu.open, .user-menu.open .user-menu-items { animation: none; }
-}
-
-@media (min-width: 1100px) {
-  /* logo | search | links: equal side columns keep the search bar centered */
-  /* content capped at 1280px and centered, never closer than 2rem to the window edge */
-  .navbar {
-    display: grid;
-    grid-template-columns: 1fr minmax(200px, 320px) 1fr;
-    padding-inline: max(2rem, calc((100% - 1280px) / 2));
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-4px); }
   }
-  .container { padding-inline: 2rem; }
-  .mobile-only { display: none; }
-  .desktop-only { display: block; }
-  .nav-search, .nav-search.open { display: block; order: 0; }
-  .nav-right { justify-self: end; gap: 1rem; }
+}
 
-  .nav-menu, .nav-menu.open {
-    display: flex;
-    position: static;
-    flex-direction: row;
-    align-items: center;
-    gap: 1rem;
-    border: 0;
-    box-shadow: none;
-    animation: none;
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-fg);
+    font-size: 15px;
+    line-height: 1.5;
   }
-  .nav-links { flex-direction: row; gap: 1rem; white-space: nowrap; }
-  .nav-links a { padding: 0; border: 0; color: var(--text-secondary); }
-  .nav-links a:hover { background: none; color: var(--text); }
-  .nav-links a.active { color: var(--accent); }
-  .nav-menu > .button {
+
+  /* plain headings and links in pages look right without extra classes */
+  h1, h2, h3 { font-weight: 500; line-height: 1.2; }
+  h1 { margin-bottom: 1.5rem; font-size: 1.75rem; }
+  h2 { margin: 2rem 0 1rem; font-size: 1.25rem; }
+
+  a { color: var(--color-accent); transition: color 150ms var(--ease-soft); }
+  a:hover { color: var(--color-accent-hover); }
+
+  button { cursor: pointer; }
+
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+
+@layer components {
+  /* the primary action; one per view */
+  .button {
     display: inline-flex;
-    width: auto;
     height: 36px;
+    align-items: center;
+    justify-content: center;
     padding: 0 1rem;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--color-accent);
     border-radius: var(--radius-control);
-    background: var(--accent);
+    background: var(--color-accent);
     color: #fff;
     font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 150ms var(--ease-soft), border-color 150ms var(--ease-soft);
   }
-  .nav-menu > .button:hover { background: var(--accent-hover); color: #fff; }
-}
-
-/* Dashboard / Admin tab navigation wraps onto a second row on narrow screens */
-.tabs { display: flex; flex-wrap: wrap; gap: 0 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--hairline); }
-.tabs a {
-  margin-bottom: -1px;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 2px solid transparent;
-  color: var(--text-secondary);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 150ms var(--ease), border-color 150ms var(--ease);
-}
-.tabs a:hover { color: var(--text); }
-.tabs a.active { border-bottom-color: var(--accent); color: var(--accent); font-weight: 500; }
-
-/* Footer: brand + two link columns, stacked on mobile; same width as the navbar on desktop */
-.footer { padding: 2rem 1rem 1rem; color: var(--text-secondary); border-top: 1px solid var(--hairline); background: var(--surface); }
-.footer-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-.footer-brand { grid-column: 1 / -1; }
-.footer-brand p { max-width: 36ch; margin: 0.5rem 0 0; }
-.footer-links { display: flex; flex-direction: column; gap: 0.5rem; }
-.footer-links h2 { margin: 0 0 0.25rem; color: var(--text); font-size: 0.9375rem; }
-.footer-links a { color: inherit; text-decoration: none; }
-.footer-links a:hover { color: var(--accent); }
-.footer-bottom { margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid var(--hairline); color: var(--text-muted); font-size: 0.8125rem; text-align: center; }
-
-@media (min-width: 640px) {
-  .footer-inner { grid-template-columns: 2fr 1fr 1fr; }
-  .footer-brand { grid-column: auto; }
-}
-
-@media (min-width: 1100px) {
-  .footer { padding-inline: max(2rem, calc((100% - 1280px) / 2)); }
-  .footer-bottom { text-align: left; }
+  .button:hover { border-color: var(--color-accent-hover); background: var(--color-accent-hover); color: #fff; }
+  .button:active { transform: scale(0.98); }
 }

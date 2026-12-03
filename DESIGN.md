@@ -10,75 +10,81 @@ Read this before you add or change any UI in `frontend/`. It describes the look 
 - **One accent:** StudentHub blue `#0b4f9c`, used for the primary action, the active tab or link, and the logo. Nothing else is blue.
 - **Signature detail:** the `/` keycap in the search bar. Keyboard shortcuts are shown as keycaps, nothing else gets that style.
 
-## Tokens
+## Styling: Tailwind CSS v4
 
-All tokens are CSS custom properties in `frontend/src/index.css` (`:root`). Use the variable, never a raw hex value. If a value you need is missing, add a token there instead of hard coding it.
+The frontend uses Tailwind CSS v4 (`@tailwindcss/vite`). Style with utility classes in `className`. The design tokens below live in the `@theme` block of `frontend/src/index.css` and become classes like `bg-surface`, `text-fg-muted`, `rounded-card`, `shadow-float`, `ease-soft`.
+
+- Use the token classes, never raw hex (`text-[#525252]`) or Tailwind's default palette (`text-gray-600`, `bg-blue-700`). If a value you need is missing, add a token to `@theme` and to this file.
+- No new CSS files. `index.css` only holds `@theme`, base styles for plain `h1`/`h2`/`a`, and the shared `.button` class.
+- Long class lists that repeat go in a constant in the same file, or a small shared module next to the components (see `components/cardClasses.js`), not in `@apply` rules.
+
+## Tokens
 
 ### Color
 
-| Token | Value | Use |
+| Class suffix | Value | Use |
 | --- | --- | --- |
-| `--page` | `#fafafa` | page background |
-| `--surface` | `#ffffff` | navbar, footer, cards, dropdowns, inputs |
-| `--raised` | `#f4f4f5` | hover row, muted badge, pressed surfaces |
-| `--text` | `#171717` | primary text, headings |
-| `--text-secondary` | `#525252` | body copy in cards, nav links, footer |
-| `--text-muted` | `#737373` | meta: dates, captions, placeholders, keycaps |
-| `--hairline` | `rgb(23 23 23 / 0.08)` | dividers and card borders |
-| `--border` | `rgb(23 23 23 / 0.16)` | inputs, icon buttons, card hover, dashed empty state |
-| `--accent` | `#0b4f9c` | primary button, active tab/link, logo, focus ring |
-| `--accent-hover` | `#093f7d` | hover/pressed accent |
-| `--accent-soft` | `#e8f0fa` | selected icon button, image placeholder, info badge |
+| `page` | `#fafafa` | page background (set on `body`) |
+| `surface` | `#ffffff` | navbar, footer, cards, dropdowns, inputs |
+| `raised` | `#f4f4f5` | hover row, muted badge |
+| `fg` | `#171717` | primary text, headings |
+| `fg-secondary` | `#525252` | card copy, nav links, footer |
+| `fg-muted` | `#737373` | meta: dates, captions, placeholders, keycaps |
+| `hairline` | `rgb(23 23 23 / 0.08)` | dividers and card borders |
+| `border` | `rgb(23 23 23 / 0.16)` | inputs, icon buttons, card hover, dashed empty state |
+| `accent` | `#0b4f9c` | primary button, active tab/link, logo, focus ring |
+| `accent-hover` | `#093f7d` | hover/pressed accent |
+| `accent-soft` | `#e8f0fa` | selected icon button, image placeholder, info badge |
 
-Three text roles only: `--text`, `--text-secondary`, `--text-muted`. White text is allowed only on `--accent`.
+Use them with any color utility: `bg-surface`, `text-fg-muted`, `border-hairline`, `outline-accent`. Three text roles only: `text-fg`, `text-fg-secondary`, `text-fg-muted`. White text is allowed only on `bg-accent`.
 
-Status colors live in `components/StatusBadge.css` and carry meaning only: warning (pending) `#fff4d6`/`#8a5a00`, success `#ddf4e4`/`#1a6b36`, danger `#fde4e4`/`#a12020`, info = accent soft, muted = raised.
+Status colors carry meaning only and are used by `StatusBadge`: `warning`/`warning-soft` (pending), `success`/`success-soft`, `danger`/`danger-soft`; info is `accent`/`accent-soft`, neutral is `raised` with `fg-secondary`.
 
 ### Spacing
 
-Everything sits on a 4px grid. In CSS use rem steps: `0.25rem` (4), `0.5rem` (8), `0.75rem` (12), `1rem` (16), `1.25rem` (20), `1.5rem` (24), `2rem` (32), `2.5rem` (40), `3rem` (48). No values like `0.35rem` or `13px`.
+Everything sits on a 4px grid: Tailwind's spacing scale (`p-1` = 4px, `gap-2` = 8px, `px-3` = 12px, `p-4` = 16px, `mb-6` = 24px, `py-8` = 32px, `py-10` = 40px). No half steps (`p-1.5` only inside small controls like keycaps) and no arbitrary values like `mt-[13px]`.
 
 - Inside controls: 4 to 12. Between items in a list: 4 to 8. Between groups: 12 to 24. Between sections: 32 to 48.
-- Page gutters: `1rem` on small screens, `2rem` from 1100px. Content, navbar and footer share one width: max 1280px.
-- Card padding `1rem`. Dropdown rows `0.5rem 1rem` (desktop) or `0.75rem 1rem` (mobile menu).
+- Page gutters: `px-4` on small screens, `nav:px-8` from the `nav` breakpoint. Content, navbar and footer share one width: max 1280px.
+- Card padding `p-4`. Dropdown rows `px-4 py-2` (desktop) or `px-4 py-3` (mobile menu).
 
 ### Type
 
-- Family: the system UI stack (`system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`), base size 15px, line height 1.5.
-- Weights: 400 for text, 500 for headings, buttons, active states and names. 600 only for the logo. Never 700+.
+- Family: the system UI stack (`font-sans`), base size 15px, line height 1.5.
+- Weights: `font-normal` for text, `font-medium` for headings, buttons, active states and names. `font-semibold` only for the logo. Never `font-bold`.
 - Sentence case everywhere. No uppercase labels, no letter spacing on small text, no italic for emphasis.
-- Dates and numbers use `font-variant-numeric: tabular-nums` and one format (`formatDateRange` in `lib/format.js`, Indonesian short month: `12 Des 2026 – 14 Des 2026`).
+- Dates and numbers use `tabular-nums` and one format (`formatDateRange` in `lib/format.js`, Indonesian short month: `12 Des 2026 – 14 Des 2026`).
 
 | Use | Size |
 | --- | --- |
-| Page title (`h1`) | `1.75rem` (28px), weight 500 |
-| Section title (`h2`) | `1.25rem` (20px), weight 500 |
-| Card title, logo | `1rem` to `1.125rem` |
-| Body | 15px |
-| Card text, secondary copy | `0.875rem` (14px) |
-| Meta, captions, emails | `0.8125rem` (13px) |
-| Badges, keycaps, small labels | `0.75rem` (12px) |
+| Page title (plain `h1`, styled in base) | 28px, `font-medium` |
+| Section title (plain `h2`, styled in base) | 20px, `font-medium` |
+| Card title, logo | `text-base` to `text-lg` |
+| Body | 15px (set on `body`) |
+| Card text, secondary copy | `text-sm` (14px) |
+| Meta, captions, emails | `text-[13px]` |
+| Badges, keycaps, small labels | `text-xs` (12px) |
 
 ### Radius
 
-| Token | Value | Use |
+| Class | Value | Use |
 | --- | --- | --- |
-| `--radius-tag` | 6px | status badges, small tags (keycaps use 4px) |
-| `--radius-control` | 8px | buttons, inputs, icon buttons |
-| `--radius-card` | 12px | cards, dropdown panels, empty state |
+| `rounded-tag` | 6px | status badges, small tags (keycaps use `rounded`, 4px) |
+| `rounded-control` | 8px | buttons, inputs, icon buttons |
+| `rounded-card` | 12px | cards, dropdown panels, empty state |
 
-Avatars and the scroller arrows are circles. Nothing else is a pill.
+Avatars and the scroller arrows are `rounded-full`. Nothing else is a pill.
 
 ### Depth and motion
 
-- Depth comes from `--surface` on `--page` plus a hairline. Floating things (dropdowns, scroller arrows) use `--shadow-float` (`0 8px 24px rgb(0 0 0 / 0.06)`). No colored shadows, no glows.
-- One easing curve: `--ease` (`cubic-bezier(0.22, 1, 0.36, 1)`). Hover/press 150ms, dropdowns 180ms (fade + 4px drop, `menu-in` keyframes).
-- Transition only `color`, `background-color`, `border-color`, `opacity`, `transform`. Never `transition: all`, never `hover: scale` on cards. Buttons scale to 0.98 on press.
-- Respect `prefers-reduced-motion`.
+- Depth comes from `bg-surface` on the page plus a hairline border. Floating things (dropdowns, scroller arrows) use `shadow-float` (`0 8px 24px rgb(0 0 0 / 0.06)`). No colored shadows, no glows.
+- One easing curve: `ease-soft` (`cubic-bezier(0.22, 1, 0.36, 1)`). Hover/press `transition-colors duration-150 ease-soft`. Dropdowns use `animate-menu-in` (180ms fade + 4px drop).
+- Never `transition-all`, never `hover:scale-*` on cards. Buttons scale to 0.98 on press.
+- Add `motion-reduce:animate-none` (or a slower duration) to every animation.
 
 ## Components
 
-Reuse these before building new UI. All live in `frontend/src/components/`, each with its own CSS file next to it.
+Reuse these before building new UI. All live in `frontend/src/components/`.
 
 | Component | Props | Notes |
 | --- | --- | --- |
@@ -90,16 +96,16 @@ Reuse these before building new UI. All live in `frontend/src/components/`, each
 | `EmptyState` | `title`, `children?` | dashed box with a short message and optional action |
 | `RegistrationButton`, `BookmarkButton` | `activity`, `activityId` | filled by #22 and #17 |
 
-Shared classes in `index.css`: `.button` (primary action, 36px tall), `.container` (page width), `.tabs` (Dashboard/Admin tabs), `.icon-button`, `.avatar`.
+Shared class in `index.css`: `.button` (the primary action, 36px tall). Add utilities next to it for layout (`className="button w-full"`). Dashboard/Admin tabs come from `layouts/TabLayout.jsx`.
 
 Helpers: `CATEGORIES` (`lib/categories.js`), `ACHIEVEMENT_LEVELS` (`lib/achievements.js`), `formatDateRange` (`lib/format.js`), `api()` (`lib/api.js`), `useAuth()` (`auth/AuthContext.jsx`).
 
 ## Layout
 
-- Pages render inside `RootLayout`: navbar, `<main class="container">`, footer. Do not add your own page wrapper with another width.
+- Pages render inside `RootLayout`: navbar, `<main>` (width and gutters already set), footer. Do not add your own page wrapper with another width.
 - One `h1` per page with the page name (the browser tab title comes from `handle.title` in `router.jsx`).
-- Mobile first. The navbar switches to the desktop layout at 1100px, the footer columns at 640px. Check every page at 400px wide: nothing may scroll sideways.
-- Lists of cards on a page use a CSS grid (`repeat(auto-fill, minmax(240px, 1fr))`, gap `1rem`); rows on Home use `HorizontalScroller`.
+- Mobile first. Breakpoints: `sm` (640px) for two-column content and the footer, custom `nav` (1100px, `nav:`) where the navbar switches to one row. Check every page at 400px wide: nothing may scroll sideways.
+- Lists of cards on a page use `grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4`; rows on Home use `HorizontalScroller`.
 
 ## Copy
 
@@ -110,9 +116,9 @@ Helpers: `CATEGORIES` (`lib/categories.js`), `ACHIEVEMENT_LEVELS` (`lib/achievem
 
 ## Do not
 
-- Raw hex colors, new font families or icon sets without updating this file
+- Raw hex colors or Tailwind's default palette (`gray-*`, `blue-*`), new font families or icon sets without updating this file
 - Gradients, glows, colored shadows, glass effects, emoji as icons
-- Uppercase labels, weights 700+, negative letter spacing on small text
-- `transition: all`, looping animations on things that are not loading
+- `uppercase` labels, `font-bold`, negative `tracking-*` on small text
+- `transition-all`, looping animations on things that are not loading
 - A second primary button next to the first one; use a plain text link for the secondary action
-- Editing `index.css` for one page: put page styles in a CSS file next to the page and use the tokens
+- New CSS files or `@apply` rules for one page: use utilities in the page, and tokens in `@theme`

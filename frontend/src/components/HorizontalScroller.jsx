@@ -1,5 +1,7 @@
 import { Children, useEffect, useRef, useState } from 'react'
-import './HorizontalScroller.css'
+
+// arrow buttons only show on devices with a fine pointer (mouse); touch users swipe
+const ARROW = 'absolute top-2/5 z-1 hidden size-10 rounded-full border border-border bg-surface text-2xl leading-none text-fg-secondary shadow-float transition-colors duration-150 ease-soft hover:bg-raised hover:text-fg pointer-fine:enabled:block'
 
 // One horizontal row of items. Touch: native swipe. Mouse: drag or the arrow buttons.
 // Keyboard: Tab into the row, then Left/Right arrow keys (native scrolling of a focused element).
@@ -56,13 +58,13 @@ export default function HorizontalScroller({ label, children }) {
   }
 
   return (
-    <div className="scroller">
-      <button type="button" className="scroller-button prev" aria-label="Sebelumnya" disabled={edges.start} onClick={() => scrollPage(-1)}>
+    <div className="relative">
+      <button type="button" className={`${ARROW} -left-3`} aria-label="Sebelumnya" disabled={edges.start} onClick={() => scrollPage(-1)}>
         &#8249;
       </button>
       <div
         ref={trackRef}
-        className="scroller-track"
+        className="flex snap-x snap-mandatory scroll-px-1 gap-4 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 [scrollbar-width:none] focus-visible:rounded-card [&.dragging]:cursor-grabbing [&.dragging]:snap-none [&.dragging]:select-none"
         role="region"
         aria-label={label}
         tabIndex={0}
@@ -74,9 +76,9 @@ export default function HorizontalScroller({ label, children }) {
         onClickCapture={onClickCapture}
         onDragStart={(e) => e.preventDefault()}
       >
-        {Children.map(children, (child) => <div className="scroller-item">{child}</div>)}
+        {Children.map(children, (child) => <div className="flex-[0_0_min(240px,75%)] snap-start">{child}</div>)}
       </div>
-      <button type="button" className="scroller-button next" aria-label="Berikutnya" disabled={edges.end} onClick={() => scrollPage(1)}>
+      <button type="button" className={`${ARROW} -right-3`} aria-label="Berikutnya" disabled={edges.end} onClick={() => scrollPage(1)}>
         &#8250;
       </button>
     </div>
