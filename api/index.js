@@ -2,6 +2,7 @@ import express from 'express'
 import cookieParser from 'cookie-parser'
 import healthRouter from './_routes/health.js'
 import authRouter from './_routes/auth.js'
+import registrationsRouter from './_routes/registrations.js'
 
 const app = express()
 
@@ -11,6 +12,8 @@ app.use(cookieParser())
 // All routes live under /api so they don't clash with frontend routes
 app.use('/api/health', healthRouter)
 app.use('/api/auth', authRouter)
+// spans /activities/:id/registrations, /registrations/:id and /me/registrations
+app.use('/api', registrationsRouter)
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found' })
