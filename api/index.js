@@ -1,29 +1,31 @@
-import express from 'express'
-import cookieParser from 'cookie-parser'
-import healthRouter from './_routes/health.js'
-import authRouter from './_routes/auth.js'
-import registrationsRouter from './_routes/registrations.js'
-import organizationsRouter from './_routes/organizations.js'
+import express from "express";
+import cookieParser from "cookie-parser";
+import healthRouter from "./_routes/health.js";
+import authRouter from "./_routes/auth.js";
+import registrationsRouter from "./_routes/registrations.js";
+import organizationsRouter from "./_routes/organizations.js";
+import adminAchievementsRouter from "./_routes/adminAchievements.js";
 
-const app = express()
+const app = express();
 
-app.use(express.json())
-app.use(cookieParser())
+app.use(express.json());
+app.use(cookieParser());
 
 // All routes live under /api so they don't clash with frontend routes
-app.use('/api/health', healthRouter)
-app.use('/api/auth', authRouter)
+app.use("/api/health", healthRouter);
+app.use("/api/auth", authRouter);
 // spans /activities/:id/registrations, /registrations/:id and /me/registrations
-app.use('/api', registrationsRouter)
-app.use('/api', organizationsRouter)
+app.use("/api", registrationsRouter);
+app.use("/api", organizationsRouter);
+app.use("/api", adminAchievementsRouter);
 
-app.use('/api', (req, res) => {
-  res.status(404).json({ error: 'Not found' })
-})
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
 
 app.use((err, req, res, next) => {
-  console.error(err)
-  res.status(500).json({ error: 'Internal server error' })
-})
+  console.error(err);
+  res.status(500).json({ error: "Internal server error" });
+});
 
-export default app
+export default app;
