@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuthLink } from '../auth/redirect.js'
 import { CATEGORIES } from '../lib/categories.js'
 
 const YEAR = new Date().getFullYear()
@@ -7,6 +8,8 @@ const LINK = 'text-inherit no-underline hover:text-accent'
 
 export default function Footer() {
   const { user } = useAuth()
+  const loginLink = useAuthLink('/login')
+  const registerLink = useAuthLink('/register')
   return (
     <footer className="border-t border-hairline bg-surface px-4 pt-8 pb-4 text-fg-secondary nav:px-[max(2rem,calc((100%-1280px)/2))]">
       <div className="grid grid-cols-2 gap-6 sm:grid-cols-[2fr_1fr_1fr]">
@@ -30,8 +33,8 @@ export default function Footer() {
             </>
           ) : (
             <>
-              <Link className={LINK} to="/login">Login</Link>
-              <Link className={LINK} to="/register">Daftar</Link>
+              <Link className={LINK} to={loginLink}>Login</Link>
+              <Link className={LINK} to={registerLink}>Daftar</Link>
             </>
           )}
         </nav>

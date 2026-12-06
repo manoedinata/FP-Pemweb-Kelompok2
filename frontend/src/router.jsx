@@ -45,8 +45,8 @@ export const router = createBrowserRouter([
       { path: 'apresiasits/:id', element: <AchievementDetail /> },
       { path: 'penyelenggara/:slug', element: <OrganizationProfile /> },
       { path: 'u/:id', element: <UserProfile /> },
-      { path: 'login', element: <Login /> },
-      { path: 'register', element: <Register /> },
+      { path: 'login', element: <Login />, handle: { title: () => 'Login' } },
+      { path: 'register', element: <Register />, handle: { title: () => 'Daftar Akun' } },
       {
         element: <RequireAuth />,
         children: [
