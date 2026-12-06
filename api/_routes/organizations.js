@@ -76,6 +76,16 @@ router.put('/organizations/:id', requireOrgMember('OWNER'), async (req, res) => 
   res.json({ organization })
 })
 
+// public list for the organization filter on the category page
+router.get('/organizations', async (req, res) => {
+  const organizations = await prisma.organization.findMany({
+    where: { isHidden: false },
+    select: { id: true, name: true, slug: true, logoUrl: true },
+    orderBy: { name: 'asc' },
+  })
+  res.json({ organizations })
+})
+
 router.get('/organizations/:slug', async (req, res) => {
   const organization = await prisma.organization.findUnique({
     where: { slug: req.params.slug },

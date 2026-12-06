@@ -18,7 +18,7 @@ beforeEach(() => {
 // user 9 is the admin
 prisma.user = { findUnique: async ({ where }) => ({ id: where.id, role: where.id === 9 ? 'ADMIN' : 'STUDENT', isActive: true }) }
 prisma.organization = {
-  findMany: async ({ where }) => orgs.filter((o) => o.slug.startsWith(where.slug.startsWith)),
+  findMany: async ({ where }) => orgs.filter((o) => (where.slug ? o.slug.startsWith(where.slug.startsWith) : o.isHidden === where.isHidden)),
   findUnique: async ({ where }) => {
     const o = orgs.find((o) => (where.id ? o.id === where.id : o.slug === where.slug))
     return o && { ...o, activities: [] }
@@ -114,4 +114,13 @@ test('public profile: hidden or unknown slug is 404', async () => {
   orgs[0].isHidden = true
   assert.equal((await call('GET', '/organizations/hmtc-its')).status, 404)
   assert.equal((await call('GET', '/organizations/nope')).status, 404)
+})
+
+test('public list leaves out hidden organizations', async () => {
+  await call('POST', '/organizations', 1, { name: 'HMIT ITS' })
+  await call('POST', '/organizations', 1, { name: 'BEM ITS' })
+  orgs[1].isHidden = true
+  const list = await call('GET', '/organizations')
+  assert.equal(list.status, 200)
+  assert.deepEqual(list.body.organizations.map((o) => o.slug), ['hmit-its'])
 })

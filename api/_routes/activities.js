@@ -76,6 +76,8 @@ router.get("/activities", async (req, res, next) => {
       typeof req.query.from === "string" ? req.query.from.trim() : "";
     const to = typeof req.query.to === "string" ? req.query.to.trim() : "";
     const org = typeof req.query.org === "string" ? req.query.org.trim() : "";
+    // upcoming=true hides activities that are already over (Home rows, Brief §4.1)
+    const upcoming = req.query.upcoming === "true";
     const sort =
       typeof req.query.sort === "string"
         ? req.query.sort.trim().toLowerCase()
@@ -142,6 +144,18 @@ router.get("/activities", async (req, res, next) => {
         { registrationEnabled: false },
         { registrationClosed: true },
         { registrationDeadline: { lt: now } },
+      ];
+    }
+
+    if (upcoming) {
+      where.AND = [
+        ...(where.AND ?? []),
+        {
+          OR: [
+            { endDate: { gte: now } },
+            { endDate: null, startDate: { gte: now } },
+          ],
+        },
       ];
     }
 
