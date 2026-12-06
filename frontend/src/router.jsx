@@ -50,7 +50,7 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
-          { path: 'profil', element: <MyProfile /> },
+          { path: 'profil', element: <MyProfile />, handle: { title: () => 'Profil Saya' } },
           {
             path: 'dashboard',
             element: <DashboardLayout />,
