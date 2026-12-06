@@ -2,8 +2,10 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import healthRouter from "./_routes/health.js";
 import authRouter from "./_routes/auth.js";
+import activitiesRouter from "./_routes/activities.js";
 import registrationsRouter from "./_routes/registrations.js";
 import organizationsRouter from "./_routes/organizations.js";
+import adminAchievementsRouter from "./_routes/adminAchievements.js";
 import adminModerationRouter from "./_routes/adminModeration.js";
 
 const app = express();
@@ -14,9 +16,11 @@ app.use(cookieParser());
 // All routes live under /api so they don't clash with frontend routes
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
+app.use("/api", activitiesRouter);
 // spans /activities/:id/registrations, /registrations/:id and /me/registrations
 app.use("/api", registrationsRouter);
 app.use("/api", organizationsRouter);
+app.use("/api", adminAchievementsRouter);
 app.use("/api", adminModerationRouter);
 
 app.use("/api", (req, res) => {
