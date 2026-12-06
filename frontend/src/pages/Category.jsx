@@ -5,6 +5,7 @@ import EmptyState from "../components/EmptyState.jsx";
 import Loading from "../components/Loading.jsx";
 import { api } from "../lib/api.js";
 import { CATEGORIES } from "../lib/categories.js";
+import { FIELD, LABEL, SECONDARY_BUTTON } from "../components/formClasses.js";
 
 export default function Category() {
   const { kategori } = useParams();
@@ -132,36 +133,41 @@ export default function Category() {
         </p>
       </header>
 
-      <section aria-label="Filter dan pencarian kegiatan" className="space-y-4">
+      <section
+        aria-label="Filter dan pencarian kegiatan"
+        className="space-y-4 rounded-card border border-hairline bg-surface p-4"
+      >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
             <label
               htmlFor="cat-search"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Cari judul kegiatan
             </label>
             <input
               id="cat-search"
+              className={FIELD}
               type="search"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
                 setPage(1);
               }}
-              placeholder="Ketik judul kegiatan..."
+              placeholder="Judul kegiatan"
             />
           </div>
 
           <div>
             <label
               htmlFor="cat-status"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Status pendaftaran
             </label>
             <select
               id="cat-status"
+              className={FIELD}
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value);
@@ -177,12 +183,13 @@ export default function Category() {
           <div>
             <label
               htmlFor="cat-sort"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Urutkan
             </label>
             <select
               id="cat-sort"
+              className={FIELD}
               value={sort}
               onChange={(e) => {
                 setSort(e.target.value);
@@ -198,12 +205,13 @@ export default function Category() {
           <div>
             <label
               htmlFor="cat-from"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Tanggal mulai dari
             </label>
             <input
               id="cat-from"
+              className={FIELD}
               type="date"
               value={from}
               onChange={(e) => {
@@ -214,11 +222,12 @@ export default function Category() {
           </div>
 
           <div>
-            <label htmlFor="cat-to" className="mb-1 block text-sm font-medium">
+            <label htmlFor="cat-to" className={LABEL}>
               Tanggal mulai sampai
             </label>
             <input
               id="cat-to"
+              className={FIELD}
               type="date"
               value={to}
               onChange={(e) => {
@@ -229,12 +238,13 @@ export default function Category() {
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="cat-org" className="mb-1 block text-sm font-medium">
+            <label htmlFor="cat-org" className={LABEL}>
               Penyelenggara
             </label>
             {organizations.length > 0 ? (
               <select
                 id="cat-org"
+                className={FIELD}
                 value={org}
                 onChange={(e) => {
                   setOrg(e.target.value);
@@ -251,22 +261,27 @@ export default function Category() {
             ) : (
               <input
                 id="cat-org"
+                className={FIELD}
                 type="text"
                 value={org}
                 onChange={(e) => {
                   setOrg(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Masukkan slug penyelenggara..."
+                placeholder="Slug penyelenggara, mis. hmit-its"
               />
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 text-sm text-fg-secondary tabular-nums">
           <span>Menampilkan {pagination.total} kegiatan</span>
           {hasActiveFilter && (
-            <button type="button" onClick={handleResetFilters}>
+            <button
+              type="button"
+              className={SECONDARY_BUTTON}
+              onClick={handleResetFilters}
+            >
               Reset filter
             </button>
           )}
@@ -300,16 +315,18 @@ export default function Category() {
           >
             <button
               type="button"
+              className={SECONDARY_BUTTON}
               disabled={pagination.page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               Sebelumnya
             </button>
-            <span className="text-sm text-fg-secondary">
+            <span className="text-sm text-fg-secondary tabular-nums">
               Halaman {pagination.page} dari {pagination.totalPages}
             </span>
             <button
               type="button"
+              className={SECONDARY_BUTTON}
               disabled={pagination.page >= pagination.totalPages}
               onClick={() =>
                 setPage((p) => Math.min(pagination.totalPages, p + 1))

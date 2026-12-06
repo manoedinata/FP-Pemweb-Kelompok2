@@ -8,6 +8,7 @@ import EmptyState from "../components/EmptyState.jsx";
 import Loading from "../components/Loading.jsx";
 import { api } from "../lib/api.js";
 import { CATEGORIES } from "../lib/categories.js";
+import { FIELD } from "../components/formClasses.js";
 
 function getTimeGreeting(date = new Date()) {
   const hour = date.getHours();
@@ -152,16 +153,17 @@ export default function Home() {
           </div>
         )}
 
-        <div>
+        <div className="max-w-xl">
           <label htmlFor="home-global-search" className="sr-only">
             Cari judul kegiatan di semua kategori
           </label>
           <input
             id="home-global-search"
             type="search"
+            className={`${FIELD} h-10`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari judul kegiatan di semua kategori..."
+            placeholder="Cari judul kegiatan di semua kategori"
           />
         </div>
       </section>
