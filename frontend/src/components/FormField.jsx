@@ -10,7 +10,8 @@ export default function FormField({ id, label, error, ...inputProps }) {
       <input
         id={id}
         name={id}
-        className={`${FIELD} ${error ? 'border-danger' : ''}`}
+        // swap the border color instead of stacking two border-* classes, whose winner depends on Tailwind's CSS order
+        className={error ? FIELD.replace('border-border', 'border-danger') : FIELD}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         {...inputProps}

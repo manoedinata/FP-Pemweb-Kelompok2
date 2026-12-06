@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuthLink } from '../auth/redirect.js'
 import { CATEGORIES } from '../lib/categories.js'
 
 const AVATAR = 'inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent object-cover text-[13px] font-medium text-white'
@@ -25,6 +26,7 @@ function Avatar({ user }) {
 export default function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const loginLink = useAuthLink('/login')
   // which popup is open: 'search' / 'menu' (mobile only) or 'user' (desktop account dropdown)
   const [panel, setPanel] = useState(null)
   const searchRef = useRef(null)
@@ -142,7 +144,7 @@ export default function Navbar() {
             <div className="flex flex-col border-t border-hairline nav:hidden">{account}</div>
           ) : (
             <Link
-              to="/login"
+              to={loginLink}
               className={`${ROW} nav:inline-flex nav:h-9 nav:w-auto nav:items-center nav:rounded-control nav:border nav:border-accent nav:bg-accent nav:px-4 nav:py-0 nav:font-medium nav:text-white nav:hover:bg-accent-hover nav:hover:text-white`}
             >
               Login
