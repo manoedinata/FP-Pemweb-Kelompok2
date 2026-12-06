@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import api from '../lib/api'
-import NotFound from './NotFound'
+import { Link, useParams } from 'react-router'
+import { api } from '../lib/api.js'
+import AchievementCard from '../components/AchievementCard.jsx'
+import EmptyState from '../components/EmptyState.jsx'
+import Loading from '../components/Loading.jsx'
+
+const AVATAR = 'size-24 shrink-0 rounded-full border border-hairline object-cover'
 
 export default function UserProfile() {
   const { id } = useParams()
@@ -12,131 +16,100 @@ export default function UserProfile() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setNotFound(false)
-    setError('')
-
-    api
-      .get(`/users/${encodeURIComponent(id)}`)
-      .then((res) => {
+    async function load() {
+      setLoading(true)
+      setNotFound(false)
+      setError('')
+      try {
+        // unknown or deactivated accounts come back as 404 from the API
+        const data = await api(`/users/${encodeURIComponent(id)}`)
+        if (active) setUser(data.user)
+      } catch (err) {
         if (!active) return
-        const data = res?.user ?? res?.data?.user ?? res?.data ?? res
-        if (!data) {
-          setNotFound(true)
-        } else {
-          setUser(data)
-        }
-      })
-      .catch((err) => {
-        if (!active) return
-        const status = err?.status ?? err?.response?.status
-        if (status === 404) {
-          setNotFound(true)
-        } else {
-          setError(err?.message || 'Gagal memuat profil pengguna.')
-        }
-      })
-      .finally(() => {
+        if (err.status === 404) setNotFound(true)
+        else setError(err.message)
+      } finally {
         if (active) setLoading(false)
-      })
-
+      }
+    }
+    load()
     return () => {
       active = false
     }
   }, [id])
 
-  if (loading) return <p className="p-6">Memuat profil pengguna...</p>
-  if (notFound) return <NotFound />
-  if (error) return <p className="p-6 text-red-600">{error}</p>
-  if (!user) return <NotFound />
+  if (loading) return <Loading />
 
-  const department = user.department ?? user.departemen ?? ''
-  const batch = user.batch ?? user.angkatan ?? ''
-  const organizations =
-    user.organizations ??
-    user.memberships?.map((m) => m.organization).filter(Boolean) ??
-    []
-  const verifiedAchievements = (user.achievements ?? []).filter(
-    (item) => !item.status || item.status === 'VERIFIED'
-  )
+  if (notFound) {
+    return (
+      <div className="flex flex-col gap-4">
+        <EmptyState title="Pengguna tidak ditemukan">
+          Profil yang kamu cari tidak tersedia atau akunnya sudah dinonaktifkan.
+        </EmptyState>
+        <Link to="/">Kembali ke Beranda</Link>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 text-sm text-danger">
+        {error}
+      </p>
+    )
+  }
+
+  const meta = [user.department, user.batchYear && `Angkatan ${user.batchYear}`].filter(Boolean).join(' · ')
+  // achievement cards show the owner's name; here it is always this user
+  const achievements = user.achievements.map((a) => ({ ...a, user: { name: user.name } }))
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-8 space-y-8">
-      {/* Profil Mahasiswa */}
-      <header className="flex flex-col sm:flex-row gap-6 items-start border-b pb-6">
-        {user.avatarUrl ? (
-          <img
-            src={user.avatarUrl}
-            alt={user.name || 'Foto profil'}
-            className="h-24 w-24 rounded-full object-cover border"
-          />
+    <section className="flex flex-col gap-8">
+      <header className="flex flex-col items-start gap-6 border-b border-hairline pb-6 sm:flex-row">
+        {user.photoUrl ? (
+          <img src={user.photoUrl} alt="" className={AVATAR} />
         ) : (
-          <div className="h-24 w-24 rounded-full border flex items-center justify-center text-2xl font-bold">
-            {(user.name || 'M').charAt(0).toUpperCase()}
-          </div>
+          <span className={`${AVATAR} inline-flex items-center justify-center bg-accent text-2xl font-medium text-white`} aria-hidden="true">
+            {user.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
+          </span>
         )}
-
-        <div className="space-y-2">
-          <h1 className="text-2xl font-bold">{user.name}</h1>
-
-          {(department || batch) && (
-            <p className="text-sm opacity-80">
-              {[department, batch ? `Angkatan ${batch}` : ''].filter(Boolean).join(' • ')}
-            </p>
-          )}
-
-          {user.bio && (
-            <p className="text-sm leading-relaxed opacity-90 pt-1">{user.bio}</p>
-          )}
+        <div className="flex flex-col gap-2">
+          <h1 className="m-0">{user.name}</h1>
+          {meta && <p className="m-0 text-fg-secondary">{meta}</p>}
+          {user.bio && <p className="m-0 max-w-[70ch]">{user.bio}</p>}
         </div>
       </header>
 
-      {/* Daftar Penyelenggara */}
-      <div className="space-y-3">
-        <h2 className="text-lg font-semibold">Penyelenggara</h2>
-        {organizations.length === 0 ? (
-          <p className="text-sm opacity-75">Belum tergabung dalam Penyelenggara.</p>
+      <div className="flex flex-col gap-4">
+        <h2 className="m-0">Penyelenggara</h2>
+        {user.memberships.length === 0 ? (
+          <EmptyState title="Belum tergabung dalam Penyelenggara" />
         ) : (
-          <div className="flex flex-wrap gap-3">
-            {organizations.map((org) => (
-              <Link
-                key={org.id ?? org.slug}
-                to={`/penyelenggara/${org.slug}`}
-                className="flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-sm hover:opacity-80"
-              >
-                {org.logoUrl && (
-                  <img
-                    src={org.logoUrl}
-                    alt={org.name}
-                    className="h-6 w-6 rounded-full object-cover"
-                  />
-                )}
-                <span className="font-medium">{org.name}</span>
-              </Link>
+          <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
+            {user.memberships.map(({ organization: org, role }) => (
+              <li key={org.id}>
+                <Link
+                  to={`/penyelenggara/${org.slug}`}
+                  className="flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-fg no-underline transition-colors duration-150 ease-soft hover:bg-raised hover:text-fg"
+                >
+                  {org.logoUrl && <img src={org.logoUrl} alt="" className="size-6 rounded-full object-cover" />}
+                  <span className="font-medium">{org.name}</span>
+                  {role === 'OWNER' && <span className="text-xs text-fg-muted">Pemilik</span>}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
 
-      {/* Daftar Prestasi TERVERIFIKASI */}
-      <div className="space-y-3">
-        <h2 className="text-lg font-semibold">Prestasi Terverifikasi</h2>
-        {verifiedAchievements.length === 0 ? (
-          <p className="text-sm opacity-75">Belum ada prestasi terverifikasi.</p>
+      <div className="flex flex-col gap-4">
+        <h2 className="m-0">Prestasi</h2>
+        {achievements.length === 0 ? (
+          <EmptyState title="Belum ada prestasi terverifikasi" />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {verifiedAchievements.map((ach) => (
-              <article key={ach.id} className="rounded-xl border p-4 space-y-1.5">
-                <h3 className="font-semibold">{ach.title}</h3>
-                {(ach.level || ach.year || ach.category) && (
-                  <p className="text-xs opacity-75">
-                    {[ach.category, ach.level, ach.year].filter(Boolean).join(' • ')}
-                  </p>
-                )}
-                {ach.description && (
-                  <p className="text-sm opacity-85">{ach.description}</p>
-                )}
-              </article>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {achievements.map((achievement) => (
+              <AchievementCard key={achievement.id} achievement={achievement} />
             ))}
           </div>
         )}
