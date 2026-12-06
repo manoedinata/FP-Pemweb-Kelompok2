@@ -76,22 +76,7 @@ export default function AchievementDetail() {
   }
 
   const levelLabel = ACHIEVEMENT_LEVELS[achievement.level] ?? achievement.level;
-  const achievementDate = formatSingleDate(
-    achievement.achievedAt ??
-      achievement.eventDate ??
-      achievement.date ??
-      achievement.createdAt,
-  );
-  const eventTitle =
-    achievement.eventName ??
-    achievement.organizer ??
-    achievement.penyelenggara ??
-    null;
-  const proofUrl =
-    achievement.proofUrl ??
-    achievement.certificateUrl ??
-    achievement.linkUrl ??
-    null;
+  const achievementDate = formatSingleDate(achievement.date);
 
   return (
     <article className="space-y-6">
@@ -121,7 +106,7 @@ export default function AchievementDetail() {
             <p className="text-fg-secondary">
               Mahasiswa:{" "}
               {achievement.user.id ? (
-                <Link to={`/mahasiswa/${achievement.user.id}`}>
+                <Link to={`/u/${achievement.user.id}`}>
                   {achievement.user.name}
                 </Link>
               ) : (
@@ -152,14 +137,17 @@ export default function AchievementDetail() {
           </div>
         )}
 
-        {eventTitle && (
-          <div>
-            <h2 className="text-sm font-medium text-fg-secondary">
-              Ajang / Penyelenggara
-            </h2>
-            <p>{eventTitle}</p>
-          </div>
-        )}
+        <div>
+          <h2 className="text-sm font-medium text-fg-secondary">Lomba</h2>
+          <p>{achievement.competitionName}</p>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-medium text-fg-secondary">
+            Penyelenggara Lomba
+          </h2>
+          <p>{achievement.competitionOrganizer}</p>
+        </div>
 
         {achievementDate && (
           <div>
@@ -171,21 +159,25 @@ export default function AchievementDetail() {
         )}
       </section>
 
-      {(achievement.description || achievement.summary) && (
+      {achievement.description && (
         <section aria-label="Deskripsi prestasi" className="space-y-2">
           <h2>Deskripsi</h2>
           <p className="whitespace-pre-line">
-            {achievement.description ?? achievement.summary}
+            {achievement.description}
           </p>
         </section>
       )}
 
-      {proofUrl && (
+      {achievement.certificateUrl && (
         <section aria-label="Bukti prestasi" className="space-y-2">
           <h2>Tautan Bukti / Sertifikat</h2>
           <p>
-            <a href={proofUrl} target="_blank" rel="noopener noreferrer">
-              {proofUrl}
+            <a
+              href={achievement.certificateUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {achievement.certificateUrl}
             </a>
           </p>
         </section>

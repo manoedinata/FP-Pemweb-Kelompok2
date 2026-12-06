@@ -7,6 +7,8 @@ import { ACHIEVEMENT_LEVELS } from "../lib/achievements.js";
 import { api } from "../lib/api.js";
 
 const LEVEL_OPTIONS = Object.entries(ACHIEVEMENT_LEVELS);
+const CURRENT_YEAR = new Date().getFullYear();
+const YEAR_OPTIONS = Array.from({ length: 10 }, (_, i) => String(CURRENT_YEAR - i));
 
 function normalizeAchievementList(data) {
   if (Array.isArray(data?.items)) return data.items;
@@ -19,6 +21,7 @@ export default function Achievements() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [q, setQ] = useState(() => searchParams.get("q") ?? "");
   const [level, setLevel] = useState(() => searchParams.get("level") ?? "");
+  const [year, setYear] = useState(() => searchParams.get("year") ?? "");
   const [page, setPage] = useState(() =>
     Math.max(1, Number(searchParams.get("page")) || 1),
   );
@@ -37,9 +40,10 @@ export default function Achievements() {
     const next = new URLSearchParams();
     if (q.trim()) next.set("q", q.trim());
     if (level) next.set("level", level);
+    if (year) next.set("year", year);
     if (page > 1) next.set("page", String(page));
     setSearchParams(next, { replace: true });
-  }, [q, level, page, setSearchParams]);
+  }, [q, level, year, page, setSearchParams]);
 
   useEffect(() => {
     let active = true;
@@ -50,6 +54,7 @@ export default function Achievements() {
         const params = new URLSearchParams();
         if (q.trim()) params.set("q", q.trim());
         if (level) params.set("level", level);
+        if (year) params.set("year", year);
         params.set("page", String(page));
         params.set("limit", "12");
 
@@ -63,6 +68,8 @@ export default function Achievements() {
         const keyword = q.trim().toLowerCase();
         const filtered = list.filter((item) => {
           const matchLevel = !level || item.level === level;
+          const matchYear =
+            !year || String(new Date(item.date).getFullYear()) === year;
           const matchQuery =
             !keyword ||
             String(item.title ?? "")
@@ -71,10 +78,10 @@ export default function Achievements() {
             String(item.user?.name ?? "")
               .toLowerCase()
               .includes(keyword) ||
-            String(item.eventName ?? item.organizer ?? "")
+            String(item.competitionName ?? "")
               .toLowerCase()
               .includes(keyword);
-          return matchLevel && matchQuery;
+          return matchLevel && matchYear && matchQuery;
         });
 
         setAchievements(filtered);
@@ -106,15 +113,16 @@ export default function Achievements() {
       active = false;
       clearTimeout(timer);
     };
-  }, [q, level, page]);
+  }, [q, level, year, page]);
 
   function handleReset() {
     setQ("");
     setLevel("");
+    setYear("");
     setPage(1);
   }
 
-  const hasFilter = Boolean(q.trim() || level);
+  const hasFilter = Boolean(q.trim() || level || year);
 
   return (
     <div className="space-y-6">
@@ -132,7 +140,7 @@ export default function Achievements() {
       </header>
 
       <section aria-label="Filter prestasi ApresiasITS" className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-4">
           <div className="sm:col-span-2">
             <label
               htmlFor="ach-search"
@@ -175,6 +183,29 @@ export default function Achievements() {
               ))}
             </select>
           </div>
+          <div>
+            <label
+              htmlFor="ach-year"
+              className="mb-1 block text-sm font-medium"
+            >
+              Tahun
+            </label>
+            <select
+              id="ach-year"
+              value={year}
+              onChange={(e) => {
+                setYear(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Semua tahun</option>
+              {YEAR_OPTIONS.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg-secondary">
@@ -196,7 +227,7 @@ export default function Achievements() {
       {!loading && !error && achievements.length === 0 && (
         <EmptyState
           title="Belum ada prestasi ditemukan"
-          description="Coba ubah kata kunci pencarian atau filter tingkat prestasi."
+          description="Coba ubah kata kunci pencarian atau filter tingkat dan tahun."
         />
       )}
 
