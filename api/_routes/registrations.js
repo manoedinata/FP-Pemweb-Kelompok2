@@ -78,4 +78,113 @@ router.get('/me/registrations', requireAuth, async (req, res) => {
   res.json({ registrations })
 })
 
+router.get('/activities/:id/registrations', requireAuth, async (req, res, next) => {
+  try {
+    const activityId = Number(req.params.id)
+    if (!Number.isInteger(activityId)) {
+      return res.status(404).json({ error: 'Kegiatan tidak ditemukan' })
+    }
+
+    const activity = await prisma.activity.findUnique({
+      where: { id: activityId },
+      select: { id: true, organizationId: true },
+    })
+    if (!activity) {
+      return res.status(404).json({ error: 'Kegiatan tidak ditemukan' })
+    }
+
+    // Pastikan user tergabung di organisasi penyelenggara (sesuaikan nama model/field membership di schema.prisma)
+    const membership = await prisma.organizationMember.findFirst({
+      where: {
+        organizationId: activity.organizationId,
+        userId: req.user.id,
+      },
+    })
+    if (!membership && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Akses ditolak' })
+    }
+
+    const registrations = await prisma.registration.findMany({
+      where: { activityId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        status: true,
+        organizerNote: true,
+        createdAt: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            nrp: true,
+            department: true,
+          },
+        },
+      },
+    })
+
+    res.json({ registrations })
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.patch('/registrations/:id', requireAuth, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id)
+    if (!Number.isInteger(id)) {
+      return res.status(404).json({ error: 'Pendaftaran tidak ditemukan' })
+    }
+
+    const existing = await prisma.registration.findUnique({
+      where: { id },
+      include: { activity: { select: { organizationId: true } } },
+    })
+    if (!existing) {
+      return res.status(404).json({ error: 'Pendaftaran tidak ditemukan' })
+    }
+
+    const membership = await prisma.organizationMember.findFirst({
+      where: {
+        organizationId: existing.activity.organizationId,
+        userId: req.user.id,
+      },
+    })
+    if (!membership && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Akses ditolak' })
+    }
+
+    const { status, organizerNote } = req.body
+    if (status !== undefined && !STATUSES.includes(status)) {
+      return res.status(400).json({ error: 'Status tidak valid' })
+    }
+
+    const registration = await prisma.registration.update({
+      where: { id },
+      data: {
+        ...(status !== undefined ? { status } : {}),
+        ...(organizerNote !== undefined ? { organizerNote } : {}),
+      },
+      select: {
+        id: true,
+        status: true,
+        organizerNote: true,
+        createdAt: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            nrp: true,
+            department: true,
+          },
+        },
+      },
+    })
+
+    res.json({ registration })
+  } catch (err) {
+    next(err)
+  }
+})
+
 export default router
