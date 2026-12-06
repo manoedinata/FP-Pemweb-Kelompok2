@@ -3,9 +3,11 @@ import cookieParser from "cookie-parser";
 import healthRouter from "./_routes/health.js";
 import authRouter from "./_routes/auth.js";
 import activitiesRouter from "./_routes/activities.js";
+import activityManagementRouter from "./_routes/activityManagement.js";
 import registrationsRouter from "./_routes/registrations.js";
 import organizationsRouter from "./_routes/organizations.js";
 import membersRouter from "./_routes/members.js";
+import achievementsRouter from "./_routes/achievements.js";
 import adminAchievementsRouter from "./_routes/adminAchievements.js";
 import adminModerationRouter from "./_routes/adminModeration.js";
 
@@ -18,10 +20,12 @@ app.use(cookieParser());
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api", activitiesRouter);
+app.use("/api", activityManagementRouter);
 // spans /activities/:id/registrations, /registrations/:id and /me/registrations
 app.use("/api", registrationsRouter);
 app.use("/api", organizationsRouter);
 app.use("/api", membersRouter);
+app.use("/api", achievementsRouter);
 app.use("/api", adminAchievementsRouter);
 app.use("/api", adminModerationRouter);
 
