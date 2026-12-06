@@ -61,4 +61,56 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user })
 })
 
+router.get('/users/:id', async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: {
+        id: true,
+        name: true,
+        avatarUrl: true,
+        department: true, // sesuaikan jika nama kolom di schema.prisma berbeda
+        batch: true,      // sesuaikan jika nama kolom di schema.prisma berbeda
+        bio: true,
+        memberships: {
+          where: {
+            organization: { isHidden: false },
+          },
+          select: {
+            role: true,
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                logoUrl: true,
+              },
+            },
+          },
+        },
+        achievements: {
+          where: { status: 'VERIFIED' },
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true,
+            title: true,
+            category: true,
+            level: true,
+            year: true,
+            description: true,
+          },
+        },
+      },
+    })
+
+    if (!user) {
+      return res.status(404).json({ error: 'Pengguna tidak ditemukan' })
+    }
+
+    res.json({ user })
+  } catch (err) {
+    next(err)
+  }
+})
+
 export default router
