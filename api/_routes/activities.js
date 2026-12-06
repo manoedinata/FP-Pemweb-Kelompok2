@@ -6,6 +6,34 @@ const router = Router();
 const VALID_CATEGORIES = ["EVENT", "SCHOLARSHIP", "SEMINAR", "COMPETITION"];
 const ACTIVE_REG_STATUSES = ["PENDING", "ACCEPTED"];
 
+// Shared with activityManagement.js so create/edit answer in the same shape as GET /activities/:id
+export const activityDetailInclude = {
+  organization: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      description: true,
+      logoUrl: true,
+      contact: true,
+    },
+  },
+  _count: {
+    select: {
+      registrations: {
+        where: { status: { in: ACTIVE_REG_STATUSES } },
+      },
+    },
+  },
+};
+
+export function toActivityDetail(activity) {
+  return {
+    ...activity,
+    activeRegistrationsCount: activity._count.registrations,
+  };
+}
+
 function isRegistrationOpen(activity, now) {
   if (!activity.registrationEnabled || activity.registrationClosed)
     return false;
@@ -192,37 +220,14 @@ router.get("/activities/:id", async (req, res, next) => {
         isHidden: false,
         organization: { isHidden: false },
       },
-      include: {
-        organization: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            description: true,
-            logoUrl: true,
-            contact: true,
-          },
-        },
-        _count: {
-          select: {
-            registrations: {
-              where: { status: { in: ACTIVE_REG_STATUSES } },
-            },
-          },
-        },
-      },
+      include: activityDetailInclude,
     });
 
     if (!activity) {
       return res.status(404).json({ error: "Kegiatan tidak ditemukan" });
     }
 
-    return res.json({
-      activity: {
-        ...activity,
-        activeRegistrationsCount: activity._count.registrations,
-      },
-    });
+    return res.json({ activity: toActivityDetail(activity) });
   } catch (err) {
     return next(err);
   }
