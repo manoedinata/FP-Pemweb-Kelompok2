@@ -5,6 +5,7 @@ import authRouter from "./_routes/auth.js";
 import activitiesRouter from "./_routes/activities.js";
 import activityManagementRouter from "./_routes/activityManagement.js";
 import registrationsRouter from "./_routes/registrations.js";
+import bookmarksRouter from "./_routes/bookmarks.js";
 import organizationsRouter from "./_routes/organizations.js";
 import membersRouter from "./_routes/members.js";
 import achievementsRouter from "./_routes/achievements.js";
@@ -24,6 +25,7 @@ app.use("/api", activitiesRouter);
 app.use("/api", activityManagementRouter);
 // spans /activities/:id/registrations, /registrations/:id and /me/registrations
 app.use("/api", registrationsRouter);
+app.use("/api", bookmarksRouter);
 app.use("/api", organizationsRouter);
 app.use("/api", membersRouter);
 app.use("/api", achievementsRouter);
