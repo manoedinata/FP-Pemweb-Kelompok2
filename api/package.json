@@ -8,6 +8,7 @@
     "test": "node --test",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:seed": "node prisma/seed.js",
     "db:studio": "prisma studio"
   },
   "type": "module",
