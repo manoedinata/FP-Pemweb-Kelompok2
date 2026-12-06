@@ -1,303 +1,131 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import api from '../../lib/api'
+import { Link, useParams } from 'react-router'
+import { api } from '../../lib/api.js'
+import { formatDateRange } from '../../lib/format.js'
+import EmptyState from '../../components/EmptyState.jsx'
+import Loading from '../../components/Loading.jsx'
+import OrganizationForm from '../../components/OrganizationForm.jsx'
+import OrgLogo from '../../components/OrgLogo.jsx'
+import { SECONDARY_BUTTON } from '../../components/formClasses.js'
 
-const FALLBACK_DETAIL = {
-  id: 'org-1',
-  name: 'BEM ITS',
-  slug: 'bem-its',
-  description: 'Badan Eksekutif Mahasiswa Institut Teknologi Sepuluh Nopember.',
-  logoUrl: 'https://example.com/logo-bem.png',
-  contact: 'bem@its.ac.id',
-  activities: [
-    {
-      id: 'act-1',
-      title: 'Seminar Nasional Teknologi',
-      startDate: '2026-12-20',
-      location: 'Auditorium Utama',
-    },
-  ],
-}
-
-function isValidHttpUrl(value) {
-  if (!value || !value.trim()) return true
-  try {
-    const parsed = new URL(value.trim())
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
+const SMALL_LINK = `${SECONDARY_BUTTON} h-8 no-underline`
 
 export default function OrganizationDetail() {
   const { orgId } = useParams()
   const [organization, setOrganization] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [editing, setEditing] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [formError, setFormError] = useState('')
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    logoUrl: '',
-    contact: '',
-  })
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-
-    api
-      .get(`/organizations/${encodeURIComponent(orgId)}`)
-      .then((res) => {
-        if (!active) return
-        const data = res?.organization ?? res?.data?.organization ?? res?.data ?? {
-          ...FALLBACK_DETAIL,
-          id: orgId,
-        }
-        setOrganization(data)
-        setFormData({
-          name: data.name || '',
-          description: data.description || '',
-          logoUrl: data.logoUrl || '',
-          contact: data.contact || '',
-        })
-      })
-      .catch(() => {
-        if (!active) return
-        const fallback = { ...FALLBACK_DETAIL, id: orgId }
-        setOrganization(fallback)
-        setFormData({
-          name: fallback.name,
-          description: fallback.description,
-          logoUrl: fallback.logoUrl,
-          contact: fallback.contact,
-        })
-      })
-      .finally(() => {
+    async function load() {
+      setLoading(true)
+      setError('')
+      setEditing(false)
+      try {
+        // members only: 403 for others, 404 for an unknown id
+        const data = await api(`/me/organizations/${encodeURIComponent(orgId)}`)
+        if (active) setOrganization(data.organization)
+      } catch (err) {
+        if (active) setError(err.message)
+      } finally {
         if (active) setLoading(false)
-      })
-
+      }
+    }
+    load()
     return () => {
       active = false
     }
   }, [orgId])
 
-  function handleChange(e) {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-    setFormError('')
+  async function save(fields) {
+    const { organization: updated } = await api(`/organizations/${organization.id}`, { method: 'PUT', body: fields })
+    setOrganization((o) => ({ ...o, ...updated }))
+    setEditing(false)
   }
 
-  async function handleSaveProfile(e) {
-    e.preventDefault()
-    setFormError('')
+  if (loading) return <Loading />
 
-    if (!formData.name.trim()) {
-      setFormError('Nama Penyelenggara wajib diisi.')
-      return
-    }
-
-    if (!isValidHttpUrl(formData.logoUrl)) {
-      setFormError('URL logo harus menggunakan format http:// atau https://.')
-      return
-    }
-
-    const payload = {
-      name: formData.name.trim(),
-      description: formData.description.trim(),
-      logoUrl: formData.logoUrl.trim(),
-      contact: formData.contact.trim(),
-    }
-
-    setSaving(true)
-    try {
-      const res = await api.put(`/organizations/${encodeURIComponent(orgId)}`, payload)
-      const updated = res?.organization ?? res?.data?.organization ?? res?.data ?? {
-        ...organization,
-        ...payload,
-      }
-      setOrganization(updated)
-      setEditing(false)
-    } catch {
-      setOrganization((prev) => ({ ...prev, ...payload }))
-      setEditing(false)
-    } finally {
-      setSaving(false)
-    }
+  if (error) {
+    return (
+      <div className="flex flex-col gap-4">
+        <EmptyState title={error} />
+        <Link to="/dashboard/penyelenggara">Kembali ke Penyelenggara Saya</Link>
+      </div>
+    )
   }
 
-  if (loading) return <p className="p-6">Memuat detail Penyelenggara...</p>
-  if (!organization) return <p className="p-6">Penyelenggara tidak ditemukan.</p>
-
-  const activities = organization.activities ?? []
+  const isOwner = organization.role === 'OWNER'
+  const base = `/dashboard/penyelenggara/${organization.id}`
 
   return (
-    <section className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to="/dashboard/penyelenggara" className="text-sm underline">
-          &larr; Kembali ke daftar Penyelenggara
-        </Link>
+    <section className="flex flex-col gap-8">
+      <Link to="/dashboard/penyelenggara" className="text-sm">&larr; Penyelenggara Saya</Link>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setEditing((prev) => !prev)
-              setFormError('')
-            }}
-            className="rounded-lg border px-3.5 py-1.5 text-sm font-medium"
-          >
-            {editing ? 'Batal Edit' : 'Edit Profil'}
-          </button>
-          <Link
-            to={`/dashboard/penyelenggara/${orgId}/kegiatan/baru`}
-            className="rounded-lg border px-3.5 py-1.5 text-sm font-medium"
-          >
-            Buat Kegiatan
-          </Link>
-        </div>
-      </div>
+      {organization.isHidden && (
+        <p role="status" className="m-0 rounded-control bg-danger-soft px-3 py-2 text-sm text-danger">
+          Penyelenggara ini disembunyikan oleh Admin: profil dan kegiatannya tidak tampil untuk publik.
+        </p>
+      )}
 
-      {/* Profil Penyelenggara */}
       {editing ? (
-        <form onSubmit={handleSaveProfile} className="rounded-xl border p-5 space-y-4">
-          <h2 className="text-base font-semibold">Edit Profil Penyelenggara</h2>
-          {formError && <p className="text-sm text-red-600">{formError}</p>}
-
-          <div className="space-y-1">
-            <label htmlFor="edit-name" className="block text-sm font-medium">
-              Nama *
-            </label>
-            <input
-              id="edit-name"
-              name="name"
-              type="text"
-              value={formData.name}
-              onChange={handleChange}
-              className="w-full rounded-lg border px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label htmlFor="edit-description" className="block text-sm font-medium">
-              Deskripsi
-            </label>
-            <textarea
-              id="edit-description"
-              name="description"
-              rows={3}
-              value={formData.description}
-              onChange={handleChange}
-              className="w-full rounded-lg border px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label htmlFor="edit-logo" className="block text-sm font-medium">
-              URL Logo
-            </label>
-            <input
-              id="edit-logo"
-              name="logoUrl"
-              type="url"
-              value={formData.logoUrl}
-              onChange={handleChange}
-              placeholder="https://..."
-              className="w-full rounded-lg border px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label htmlFor="edit-contact" className="block text-sm font-medium">
-              Kontak
-            </label>
-            <input
-              id="edit-contact"
-              name="contact"
-              type="text"
-              value={formData.contact}
-              onChange={handleChange}
-              className="w-full rounded-lg border px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg border px-4 py-2 text-sm font-medium"
-            >
-              {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
-            </button>
-          </div>
-        </form>
+        <div className="flex flex-col gap-4">
+          <h2 className="m-0">Edit profil</h2>
+          <OrganizationForm initial={organization} submitLabel="Simpan" onSubmit={save} onCancel={() => setEditing(false)} />
+        </div>
       ) : (
-        <header className="rounded-xl border p-5 flex flex-col sm:flex-row gap-5 items-start">
-          {isValidHttpUrl(organization.logoUrl) && organization.logoUrl ? (
-            <img
-              src={organization.logoUrl}
-              alt={organization.name}
-              className="h-20 w-20 rounded-xl object-cover border shrink-0"
-            />
-          ) : (
-            <div className="h-20 w-20 rounded-xl border flex items-center justify-center text-2xl font-bold shrink-0">
-              {(organization.name || 'P').charAt(0).toUpperCase()}
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold">{organization.name}</h1>
-            {organization.description && (
-              <p className="text-sm opacity-85">{organization.description}</p>
-            )}
+        <header className="flex flex-col items-start gap-5 sm:flex-row">
+          <OrgLogo organization={organization} size="size-20" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <h2 className="m-0">{organization.name}</h2>
+            {organization.description && <p className="m-0 max-w-[70ch] text-fg-secondary">{organization.description}</p>}
             {organization.contact && (
-              <p className="text-sm">
-                <span className="font-medium">Kontak:</span> {organization.contact}
-              </p>
+              <p className="m-0 text-sm"><span className="font-medium">Kontak:</span> {organization.contact}</p>
             )}
+            <div className="mt-2 flex flex-wrap gap-2">
+              {/* PUT /organizations/:id is for the owner only */}
+              {isOwner && <button type="button" className={SECONDARY_BUTTON} onClick={() => setEditing(true)}>Edit profil</button>}
+              <Link to={`${base}/anggota`} className={`${SECONDARY_BUTTON} no-underline`}>Anggota ({organization._count.members})</Link>
+              {!organization.isHidden && (
+                <Link to={`/penyelenggara/${organization.slug}`} className={`${SECONDARY_BUTTON} no-underline`}>Profil publik</Link>
+              )}
+            </div>
           </div>
         </header>
       )}
 
-      {/* Daftar Kegiatan */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Daftar Kegiatan</h2>
-          <Link
-            to={`/dashboard/penyelenggara/${orgId}/kegiatan/baru`}
-            className="text-sm font-medium underline"
-          >
-            + Buat Kegiatan
-          </Link>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="m-0">Kegiatan</h2>
+          <Link to={`${base}/kegiatan/baru`} className="button">Buat kegiatan</Link>
         </div>
-
-        {activities.length === 0 ? (
-          <p className="text-sm opacity-75">Belum ada kegiatan untuk Penyelenggara ini.</p>
+        {organization.activities.length === 0 ? (
+          <EmptyState title="Belum ada kegiatan" />
         ) : (
-          <div className="divide-y rounded-xl border">
-            {activities.map((activity) => (
-              <div
-                key={activity.id}
-                className="p-4 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div>
-                  <h3 className="font-medium">{activity.title}</h3>
-                  <p className="text-xs opacity-75">
-                    {[activity.startDate, activity.location].filter(Boolean).join(' • ') ||
-                      'Detail kegiatan'}
+          <ul className="m-0 list-none divide-y divide-hairline rounded-card border border-hairline bg-surface p-0">
+            {organization.activities.map((activity) => (
+              <li key={activity.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="flex min-w-0 flex-col gap-1">
+                  {activity.isHidden ? (
+                    <span className="font-medium">{activity.title}</span>
+                  ) : (
+                    <Link to={`/kegiatan/${activity.id}`} className="font-medium">{activity.title}</Link>
+                  )}
+                  <p className="m-0 text-sm text-fg-secondary">
+                    {formatDateRange(activity.startDate, activity.endDate)}
+                    {activity.isHidden && <span className="text-danger"> &middot; Disembunyikan oleh Admin</span>}
                   </p>
                 </div>
-
-                <Link
-                  to={`/dashboard/penyelenggara/${orgId}/kegiatan/${activity.id}/edit`}
-                  className="rounded-lg border px-3 py-1.5 text-xs font-medium"
-                >
-                  Edit Kegiatan
-                </Link>
-              </div>
+                <div className="flex gap-2">
+                  {activity.registrationEnabled && (
+                    <Link to={`${base}/kegiatan/${activity.id}/pendaftar`} className={SMALL_LINK}>Pendaftar</Link>
+                  )}
+                  <Link to={`${base}/kegiatan/${activity.id}/edit`} className={SMALL_LINK}>Edit</Link>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </section>
