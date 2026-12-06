@@ -53,10 +53,9 @@ export default function AchievementDetail() {
   if (notFound || (!error && !achievement)) {
     return (
       <div className="space-y-4">
-        <EmptyState
-          title="Prestasi tidak ditemukan"
-          description="Data prestasi yang kamu cari tidak tersedia atau belum dipublikasikan."
-        />
+        <EmptyState title="Prestasi tidak ditemukan">
+          Data prestasi yang kamu cari tidak tersedia atau belum dipublikasikan.
+        </EmptyState>
         <div>
           <Link to="/apresiasits">Kembali ke ApresiasITS</Link>
         </div>
@@ -67,7 +66,7 @@ export default function AchievementDetail() {
   if (error) {
     return (
       <div className="space-y-4">
-        <EmptyState title="Gagal memuat detail prestasi" description={error} />
+        <EmptyState title="Gagal memuat detail prestasi">{error}</EmptyState>
         <div>
           <Link to="/apresiasits">Kembali ke ApresiasITS</Link>
         </div>

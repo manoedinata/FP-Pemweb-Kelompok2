@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import EmptyState from "../../components/EmptyState.jsx";
 import Loading from "../../components/Loading.jsx";
 import { api } from "../../lib/api.js";
+import { FIELD, LABEL, SECONDARY_BUTTON } from "../../components/formClasses.js";
 import { CATEGORIES } from "../../lib/categories.js";
 import { formatDateRange } from "../../lib/format.js";
 
@@ -114,10 +115,11 @@ export default function Moderation() {
         </p>
       </header>
 
-      <section aria-label="Navigasi dan filter moderasi" className="space-y-4">
+      <section aria-label="Navigasi dan filter moderasi" className="space-y-4 rounded-card border border-hairline bg-surface p-4">
         <div className="flex flex-wrap gap-2">
           {TABS.map((tab) => (
             <button
+              className={`${SECONDARY_BUTTON} aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent`}
               key={tab.id}
               type="button"
               aria-pressed={activeTab === tab.id}
@@ -140,13 +142,14 @@ export default function Moderation() {
           >
             <label
               htmlFor="mod-search"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               {activeTab === "activities"
                 ? "Cari judul atau penyelenggara"
                 : "Cari nama atau slug penyelenggara"}
             </label>
             <input
+              className={FIELD}
               id="mod-search"
               type="search"
               value={query}
@@ -159,11 +162,12 @@ export default function Moderation() {
             <div>
               <label
                 htmlFor="mod-category"
-                className="mb-1 block text-sm font-medium"
+                className={LABEL}
               >
                 Kategori
               </label>
               <select
+                className={FIELD}
                 id="mod-category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
@@ -181,11 +185,12 @@ export default function Moderation() {
           <div>
             <label
               htmlFor="mod-hidden"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Status visibilitas
             </label>
             <select
+              className={FIELD}
               id="mod-hidden"
               value={hiddenFilter}
               onChange={(e) => setHiddenFilter(e.target.value)}
@@ -207,16 +212,15 @@ export default function Moderation() {
       {loading && <Loading />}
 
       {!loading && error && (
-        <EmptyState title="Terjadi kesalahan" description={error} />
+        <EmptyState title="Terjadi kesalahan">{error}</EmptyState>
       )}
 
       {!loading && !error && activeTab === "activities" && (
         <>
           {activities.length === 0 ? (
-            <EmptyState
-              title="Tidak ada kegiatan ditemukan"
-              description="Belum ada kegiatan yang sesuai dengan filter moderasi saat ini."
-            />
+            <EmptyState title="Tidak ada kegiatan ditemukan">
+              Belum ada kegiatan yang sesuai dengan filter moderasi saat ini.
+            </EmptyState>
           ) : (
             <div className="space-y-4">
               {activities.map((activity) => {
@@ -269,7 +273,7 @@ export default function Moderation() {
 
                       <button
                         type="button"
-                        className={activity.isHidden ? "button" : undefined}
+                        className={activity.isHidden ? "button" : SECONDARY_BUTTON}
                         disabled={isBusy}
                         onClick={() => toggleActivityVisibility(activity)}
                       >
@@ -316,10 +320,9 @@ export default function Moderation() {
       {!loading && !error && activeTab === "organizations" && (
         <>
           {organizations.length === 0 ? (
-            <EmptyState
-              title="Tidak ada penyelenggara ditemukan"
-              description="Belum ada penyelenggara yang sesuai dengan filter moderasi saat ini."
-            />
+            <EmptyState title="Tidak ada penyelenggara ditemukan">
+              Belum ada penyelenggara yang sesuai dengan filter moderasi saat ini.
+            </EmptyState>
           ) : (
             <div className="space-y-4">
               {organizations.map((org) => {
@@ -356,7 +359,7 @@ export default function Moderation() {
 
                       <button
                         type="button"
-                        className={org.isHidden ? "button" : undefined}
+                        className={org.isHidden ? "button" : SECONDARY_BUTTON}
                         disabled={isBusy}
                         onClick={() => toggleOrganizationVisibility(org)}
                       >

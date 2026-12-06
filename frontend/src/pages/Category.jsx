@@ -291,14 +291,13 @@ export default function Category() {
       {loading && <Loading />}
 
       {!loading && error && (
-        <EmptyState title="Gagal memuat kegiatan" description={error} />
+        <EmptyState title="Gagal memuat kegiatan">{error}</EmptyState>
       )}
 
       {!loading && !error && activities.length === 0 && (
-        <EmptyState
-          title="Tidak ada kegiatan ditemukan"
-          description="Coba ubah kata kunci pencarian atau reset filter yang sedang aktif."
-        />
+        <EmptyState title="Tidak ada kegiatan ditemukan">
+          Coba ubah kata kunci pencarian atau reset filter yang sedang aktif.
+        </EmptyState>
       )}
 
       {!loading && !error && activities.length > 0 && (

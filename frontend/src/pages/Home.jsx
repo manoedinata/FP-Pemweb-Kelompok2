@@ -171,7 +171,7 @@ export default function Home() {
       {loading && <Loading />}
 
       {!loading && error && (
-        <EmptyState title="Gagal memuat beranda" description={error} />
+        <EmptyState title="Gagal memuat beranda">{error}</EmptyState>
       )}
 
       {!loading &&
@@ -187,10 +187,9 @@ export default function Home() {
                 <Link to={`/kategori/${category.slug}`}>Lihat semua</Link>
               </div>
               {items.length === 0 ? (
-                <EmptyState
-                  title={`Belum ada ${category.label.toLowerCase()}`}
-                  description="Belum ada kegiatan aktif yang sesuai dengan pencarian atau kategori ini."
-                />
+                <EmptyState title={`Belum ada ${category.label.toLowerCase()}`}>
+                  Belum ada kegiatan aktif yang sesuai dengan pencarian atau kategori ini.
+                </EmptyState>
               ) : (
                 <HorizontalScroller label={category.label}>
                   {items.map((activity) => (
@@ -209,10 +208,9 @@ export default function Home() {
             <Link to="/apresiasits">Lihat semua</Link>
           </div>
           {filteredAchievements.length === 0 ? (
-            <EmptyState
-              title="Belum ada prestasi"
-              description="Belum ada prestasi terverifikasi yang cocok dengan pencarian saat ini."
-            />
+            <EmptyState title="Belum ada prestasi">
+              Belum ada prestasi terverifikasi yang cocok dengan pencarian saat ini.
+            </EmptyState>
           ) : (
             <HorizontalScroller label="ApresiasITS">
               {filteredAchievements.map((achievement) => (

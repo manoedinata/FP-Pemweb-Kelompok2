@@ -89,10 +89,9 @@ export default function ActivityDetail() {
   if (notFound || (!error && !activity)) {
     return (
       <div className="space-y-4">
-        <EmptyState
-          title="Kegiatan tidak ditemukan"
-          description="Kegiatan yang kamu cari tidak tersedia atau sudah disembunyikan."
-        />
+        <EmptyState title="Kegiatan tidak ditemukan">
+          Kegiatan yang kamu cari tidak tersedia atau sudah disembunyikan.
+        </EmptyState>
         <div>
           <Link to="/">Kembali ke Beranda</Link>
         </div>
@@ -103,7 +102,7 @@ export default function ActivityDetail() {
   if (error) {
     return (
       <div className="space-y-4">
-        <EmptyState title="Gagal memuat detail kegiatan" description={error} />
+        <EmptyState title="Gagal memuat detail kegiatan">{error}</EmptyState>
         <div>
           <Link to="/">Kembali ke Beranda</Link>
         </div>

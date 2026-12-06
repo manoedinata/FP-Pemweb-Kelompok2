@@ -5,6 +5,7 @@ import EmptyState from "../components/EmptyState.jsx";
 import Loading from "../components/Loading.jsx";
 import { ACHIEVEMENT_LEVELS } from "../lib/achievements.js";
 import { api } from "../lib/api.js";
+import { FIELD, LABEL, SECONDARY_BUTTON } from "../components/formClasses.js";
 
 const LEVEL_OPTIONS = Object.entries(ACHIEVEMENT_LEVELS);
 const CURRENT_YEAR = new Date().getFullYear();
@@ -139,16 +140,17 @@ export default function Achievements() {
         </Link>
       </header>
 
-      <section aria-label="Filter prestasi ApresiasITS" className="space-y-4">
+      <section aria-label="Filter prestasi ApresiasITS" className="space-y-4 rounded-card border border-hairline bg-surface p-4">
         <div className="grid gap-3 sm:grid-cols-4">
           <div className="sm:col-span-2">
             <label
               htmlFor="ach-search"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Cari judul prestasi, mahasiswa, atau ajang
             </label>
             <input
+              className={FIELD}
               id="ach-search"
               type="search"
               value={q}
@@ -163,11 +165,12 @@ export default function Achievements() {
           <div>
             <label
               htmlFor="ach-level"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Tingkat prestasi
             </label>
             <select
+              className={FIELD}
               id="ach-level"
               value={level}
               onChange={(e) => {
@@ -186,11 +189,12 @@ export default function Achievements() {
           <div>
             <label
               htmlFor="ach-year"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Tahun
             </label>
             <select
+              className={FIELD}
               id="ach-year"
               value={year}
               onChange={(e) => {
@@ -208,10 +212,10 @@ export default function Achievements() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 text-sm text-fg-secondary tabular-nums">
           <span>Menampilkan {achievements.length} prestasi</span>
           {hasFilter && (
-            <button type="button" onClick={handleReset}>
+            <button className={SECONDARY_BUTTON} type="button" onClick={handleReset}>
               Reset filter
             </button>
           )}
@@ -221,14 +225,13 @@ export default function Achievements() {
       {loading && <Loading />}
 
       {!loading && error && (
-        <EmptyState title="Gagal memuat prestasi" description={error} />
+        <EmptyState title="Gagal memuat prestasi">{error}</EmptyState>
       )}
 
       {!loading && !error && achievements.length === 0 && (
-        <EmptyState
-          title="Belum ada prestasi ditemukan"
-          description="Coba ubah kata kunci pencarian atau filter tingkat dan tahun."
-        />
+        <EmptyState title="Belum ada prestasi ditemukan">
+          Coba ubah kata kunci pencarian atau filter tingkat dan tahun.
+        </EmptyState>
       )}
 
       {!loading && !error && achievements.length > 0 && (
@@ -245,6 +248,7 @@ export default function Achievements() {
               className="flex items-center justify-center gap-3 pt-2"
             >
               <button
+                className={SECONDARY_BUTTON}
                 type="button"
                 disabled={pagination.page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -255,6 +259,7 @@ export default function Achievements() {
                 Halaman {pagination.page} dari {pagination.totalPages}
               </span>
               <button
+                className={SECONDARY_BUTTON}
                 type="button"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() =>

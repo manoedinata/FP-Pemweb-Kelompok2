@@ -5,6 +5,7 @@ import Loading from "../../components/Loading.jsx";
 import StatusBadge from "../../components/StatusBadge.jsx";
 import { ACHIEVEMENT_LEVELS } from "../../lib/achievements.js";
 import { api } from "../../lib/api.js";
+import { FIELD, LABEL, SECONDARY_BUTTON } from "../../components/formClasses.js";
 import { formatDateRange } from "../../lib/format.js";
 
 const STATUS_TABS = [
@@ -117,10 +118,11 @@ export default function AchievementQueue() {
         </p>
       </header>
 
-      <section aria-label="Filter antrean verifikasi" className="space-y-4">
+      <section aria-label="Filter antrean verifikasi" className="space-y-4 rounded-card border border-hairline bg-surface p-4">
         <div className="flex flex-wrap gap-2">
           {STATUS_TABS.map((tab) => (
             <button
+              className={`${SECONDARY_BUTTON} aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent`}
               key={tab.value || "ALL"}
               type="button"
               aria-pressed={statusFilter === tab.value}
@@ -139,11 +141,12 @@ export default function AchievementQueue() {
           <div className="sm:col-span-2">
             <label
               htmlFor="admin-ach-search"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Cari judul, lomba, nama mahasiswa, atau NRP
             </label>
             <input
+              className={FIELD}
               id="admin-ach-search"
               type="search"
               value={query}
@@ -155,11 +158,12 @@ export default function AchievementQueue() {
           <div>
             <label
               htmlFor="admin-ach-level"
-              className="mb-1 block text-sm font-medium"
+              className={LABEL}
             >
               Tingkat prestasi
             </label>
             <select
+              className={FIELD}
               id="admin-ach-level"
               value={levelFilter}
               onChange={(e) => setLevelFilter(e.target.value)}
@@ -190,14 +194,13 @@ export default function AchievementQueue() {
       {loading && <Loading />}
 
       {!loading && error && (
-        <EmptyState title="Gagal memuat antrean" description={error} />
+        <EmptyState title="Gagal memuat antrean">{error}</EmptyState>
       )}
 
       {!loading && !error && items.length === 0 && (
-        <EmptyState
-          title="Tidak ada pengajuan prestasi"
-          description="Belum ada data prestasi yang sesuai dengan filter status atau pencarian saat ini."
-        />
+        <EmptyState title="Tidak ada pengajuan prestasi">
+          Belum ada data prestasi yang sesuai dengan filter status atau pencarian saat ini.
+        </EmptyState>
       )}
 
       {!loading && !error && items.length > 0 && (
@@ -310,6 +313,7 @@ export default function AchievementQueue() {
 
                   {item.status !== "REJECTED" && (
                     <button
+                      className={SECONDARY_BUTTON}
                       type="button"
                       disabled={isBusy}
                       onClick={() => {
@@ -331,11 +335,12 @@ export default function AchievementQueue() {
                     <div>
                       <label
                         htmlFor={`reject-reason-${item.id}`}
-                        className="mb-1 block text-sm font-medium"
+                        className={LABEL}
                       >
                         Alasan penolakan (wajib diisi)
                       </label>
                       <textarea
+                        className={`${FIELD} h-auto py-2`}
                         id={`reject-reason-${item.id}`}
                         rows={3}
                         value={rejectionReason}
@@ -345,7 +350,7 @@ export default function AchievementQueue() {
                       />
                     </div>
                     <div className="flex items-center gap-2">
-                      <button type="submit" disabled={isBusy}>
+                      <button className={SECONDARY_BUTTON} type="submit" disabled={isBusy}>
                         {isBusy ? "Menyimpan..." : "Konfirmasi Penolakan"}
                       </button>
                     </div>
