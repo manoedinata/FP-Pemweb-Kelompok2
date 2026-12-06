@@ -18,19 +18,6 @@ function getTimeGreeting(date = new Date()) {
   return "Selamat malam";
 }
 
-function isPastActivity(activity, nowMs) {
-  const referenceDate = activity.endDate ?? activity.startDate;
-  if (!referenceDate) return false;
-  return new Date(referenceDate).getTime() < nowMs;
-}
-
-function isRegistrationOpen(activity, nowMs) {
-  if (!activity.registrationEnabled || activity.registrationClosed)
-    return false;
-  if (!activity.registrationDeadline) return true;
-  return new Date(activity.registrationDeadline).getTime() >= nowMs;
-}
-
 export default function Home() {
   const { user, loading: authLoading } = useAuth();
   const [query, setQuery] = useState("");
@@ -46,17 +33,18 @@ export default function Home() {
       setError("");
       try {
         const [activitiesRes, achievementsRes] = await Promise.allSettled([
-          api("/activities?limit=100"),
+          // one request per category, so a busy category cannot crowd the others out of the 50-item page
+          Promise.all(
+            CATEGORIES.map((c) =>
+              api(`/activities?category=${c.value}&upcoming=true&limit=20`),
+            ),
+          ),
           api("/achievements?limit=20"),
         ]);
         if (!active) return;
 
         if (activitiesRes.status === "fulfilled") {
-          setActivities(
-            Array.isArray(activitiesRes.value?.items)
-              ? activitiesRes.value.items
-              : [],
-          );
+          setActivities(activitiesRes.value.flatMap((res) => res.items));
         } else {
           setError(
             activitiesRes.reason?.message ?? "Gagal memuat data kegiatan",
@@ -83,37 +71,15 @@ export default function Home() {
     };
   }, []);
 
+  // the API already leaves out past activities and sorts open registrations with the nearest deadline first
   const filteredActivities = useMemo(() => {
-    const nowMs = Date.now();
     const keyword = query.trim().toLowerCase();
-
-    return activities
-      .filter((item) => !isPastActivity(item, nowMs))
-      .filter((item) =>
-        !keyword
-          ? true
-          : String(item.title ?? "")
-              .toLowerCase()
-              .includes(keyword),
-      )
-      .sort((a, b) => {
-        const openA = isRegistrationOpen(a, nowMs) ? 0 : 1;
-        const openB = isRegistrationOpen(b, nowMs) ? 0 : 1;
-        if (openA !== openB) return openA - openB;
-
-        const deadlineA = a.registrationDeadline
-          ? new Date(a.registrationDeadline).getTime()
-          : Number.MAX_SAFE_INTEGER;
-        const deadlineB = b.registrationDeadline
-          ? new Date(b.registrationDeadline).getTime()
-          : Number.MAX_SAFE_INTEGER;
-        if (deadlineA !== deadlineB) return deadlineA - deadlineB;
-
-        return (
-          new Date(b.createdAt ?? 0).getTime() -
-          new Date(a.createdAt ?? 0).getTime()
-        );
-      });
+    if (!keyword) return activities;
+    return activities.filter((item) =>
+      String(item.title ?? "")
+        .toLowerCase()
+        .includes(keyword),
+    );
   }, [activities, query]);
 
   const filteredAchievements = useMemo(() => {
