@@ -43,8 +43,8 @@ export const router = createBrowserRouter([
       { path: 'kegiatan/:id', element: <ActivityDetail /> },
       { path: 'apresiasits', element: <Achievements />, handle: { title: () => 'ApresiasITS' } },
       { path: 'apresiasits/:id', element: <AchievementDetail /> },
-      { path: 'penyelenggara/:slug', element: <OrganizationProfile /> },
-      { path: 'u/:id', element: <UserProfile /> },
+      { path: 'penyelenggara/:slug', element: <OrganizationProfile />, handle: { title: () => 'Penyelenggara' } },
+      { path: 'u/:id', element: <UserProfile />, handle: { title: () => 'Profil Pengguna' } },
       { path: 'login', element: <Login />, handle: { title: () => 'Login' } },
       { path: 'register', element: <Register />, handle: { title: () => 'Daftar Akun' } },
       {
