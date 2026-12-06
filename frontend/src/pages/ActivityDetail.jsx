@@ -7,6 +7,7 @@ import RegistrationButton from "../components/RegistrationButton.jsx";
 import { api } from "../lib/api.js";
 import { CATEGORIES } from "../lib/categories.js";
 import { formatDateRange } from "../lib/format.js";
+import { getRegistrationState } from "../lib/registration.js";
 
 const dateTimeFormat = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -21,32 +22,6 @@ function formatDeadline(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Tidak ditentukan";
   return dateTimeFormat.format(date);
-}
-
-function getRegistrationState(activity) {
-  const now = Date.now();
-  const deadlineMs = activity.registrationDeadline
-    ? new Date(activity.registrationDeadline).getTime()
-    : null;
-  const isPastDeadline =
-    deadlineMs !== null && !Number.isNaN(deadlineMs) && deadlineMs < now;
-  const activeCount =
-    activity.activeRegistrationsCount ?? activity._count?.registrations ?? 0;
-  const isFull =
-    activity.quota !== null &&
-    activity.quota !== undefined &&
-    activeCount >= activity.quota;
-
-  if (!activity.registrationEnabled) {
-    return { label: "Pendaftaran internal ditutup", isOpen: false };
-  }
-  if (activity.registrationClosed || isPastDeadline) {
-    return { label: "Pendaftaran ditutup", isOpen: false };
-  }
-  if (isFull) {
-    return { label: "Kuota penuh", isOpen: false };
-  }
-  return { label: "Pendaftaran dibuka", isOpen: true };
 }
 
 export default function ActivityDetail() {
