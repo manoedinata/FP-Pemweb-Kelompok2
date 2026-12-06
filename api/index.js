@@ -6,6 +6,7 @@ import activitiesRouter from "./_routes/activities.js";
 import activityManagementRouter from "./_routes/activityManagement.js";
 import registrationsRouter from "./_routes/registrations.js";
 import organizationsRouter from "./_routes/organizations.js";
+import achievementsRouter from "./_routes/achievements.js";
 import adminAchievementsRouter from "./_routes/adminAchievements.js";
 import adminModerationRouter from "./_routes/adminModeration.js";
 
@@ -22,6 +23,7 @@ app.use("/api", activityManagementRouter);
 // spans /activities/:id/registrations, /registrations/:id and /me/registrations
 app.use("/api", registrationsRouter);
 app.use("/api", organizationsRouter);
+app.use("/api", achievementsRouter);
 app.use("/api", adminAchievementsRouter);
 app.use("/api", adminModerationRouter);
 
