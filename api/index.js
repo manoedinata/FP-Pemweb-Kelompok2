@@ -6,6 +6,7 @@ import activitiesRouter from "./_routes/activities.js";
 import registrationsRouter from "./_routes/registrations.js";
 import organizationsRouter from "./_routes/organizations.js";
 import adminAchievementsRouter from "./_routes/adminAchievements.js";
+import adminModerationRouter from "./_routes/adminModeration.js";
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use("/api", activitiesRouter);
 app.use("/api", registrationsRouter);
 app.use("/api", organizationsRouter);
 app.use("/api", adminAchievementsRouter);
+app.use("/api", adminModerationRouter);
 
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "Not found" });
