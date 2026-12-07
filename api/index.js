@@ -11,6 +11,7 @@ import achievementsRouter from "./_routes/achievements.js";
 import usersRouter from "./_routes/users.js";
 import adminAchievementsRouter from "./_routes/adminAchievements.js";
 import adminModerationRouter from "./_routes/adminModeration.js";
+import adminUsersRouter from "./_routes/adminUsers.js";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use("/api", achievementsRouter);
 app.use("/api", usersRouter);
 app.use("/api", adminAchievementsRouter);
 app.use("/api", adminModerationRouter);
+app.use("/api", adminUsersRouter);
 
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "Not found" });

@@ -1,5 +1,5 @@
 
-// Covers RegistrationStatus, AchievementStatus and InviteStatus from the Prisma schema
+// Covers RegistrationStatus, AchievementStatus and InviteStatus from the Prisma schema, plus the account states shown to admins
 const STATUSES = {
   PENDING: ['Menunggu', 'bg-warning-soft text-warning'],
   ACCEPTED: ['Diterima', 'bg-success-soft text-success'],
@@ -8,6 +8,9 @@ const STATUSES = {
   REJECTED: ['Ditolak', 'bg-danger-soft text-danger'],
   DECLINED: ['Ditolak', 'bg-danger-soft text-danger'],
   CANCELLED: ['Dibatalkan', 'bg-raised text-fg-secondary'],
+  ACTIVE: ['Aktif', 'bg-success-soft text-success'],
+  INACTIVE: ['Nonaktif', 'bg-danger-soft text-danger'],
+  ADMIN: ['Admin', 'bg-accent-soft text-accent'],
 }
 
 export default function StatusBadge({ status }) {
