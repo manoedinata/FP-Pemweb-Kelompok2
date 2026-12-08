@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../../lib/api.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import Loading from '../../components/Loading.jsx'
-import { INPUT_CLASS, SECONDARY_BUTTON } from '../../components/formClasses.js'
+import { FIELD, SECONDARY_BUTTON } from '../../components/formClasses.js'
 
 const LEVEL_OPTIONS = [
   { value: 'REGIONAL', label: 'Regional / Provinsi' },
@@ -29,7 +29,7 @@ const STATUS_META = {
 const INITIAL_FORM = {
   title: '',
   competitionName: '',
-  organizer: '',
+  competitionOrganizer: '',
   level: 'NATIONAL',
   rank: '',
   date: '',
@@ -104,7 +104,7 @@ export default function MyAchievements() {
     setFormData({
       title: item.title ?? '',
       competitionName: item.competitionName ?? '',
-      organizer: item.organizer ?? '',
+      competitionOrganizer: item.competitionOrganizer ?? '',
       level: item.level ?? 'NATIONAL',
       rank: item.rank ?? '',
       date: toDateInputValue(item.date ?? item.achievedAt),
@@ -133,12 +133,13 @@ export default function MyAchievements() {
   function validateForm() {
     if (!formData.title.trim()) return 'Judul prestasi wajib diisi'
     if (!formData.competitionName.trim()) return 'Nama lomba wajib diisi'
-    if (!formData.organizer.trim()) return 'Penyelenggara lomba wajib diisi'
+    if (!formData.competitionOrganizer.trim()) return 'Penyelenggara lomba wajib diisi'
     if (!formData.rank.trim()) return 'Peringkat wajib diisi'
     if (!formData.date) return 'Tanggal prestasi wajib diisi'
     if (!isValidHttpUrl(formData.photoUrl)) {
       return 'URL foto harus menggunakan format http:// atau https://'
     }
+    if (!formData.certificateUrl.trim()) return 'URL sertifikat wajib diisi'
     if (!isValidHttpUrl(formData.certificateUrl)) {
       return 'URL sertifikat harus menggunakan format http:// atau https://'
     }
@@ -159,13 +160,13 @@ export default function MyAchievements() {
     const payload = {
       title: formData.title.trim(),
       competitionName: formData.competitionName.trim(),
-      organizer: formData.organizer.trim(),
+      competitionOrganizer: formData.competitionOrganizer.trim(),
       level: formData.level,
       rank: formData.rank.trim(),
       date: formData.date,
       description: formData.description.trim() || null,
       photoUrl: formData.photoUrl.trim() || null,
-      certificateUrl: formData.certificateUrl.trim() || null,
+      certificateUrl: formData.certificateUrl.trim(),
     }
 
     setSubmitting(true)
@@ -249,7 +250,7 @@ export default function MyAchievements() {
                 value={formData.title}
                 onChange={handleChange}
                 placeholder="Contoh: Juara 1 Lomba Web Design"
-                className={INPUT_CLASS}
+                className={FIELD}
               />
             </label>
 
@@ -261,7 +262,7 @@ export default function MyAchievements() {
                 value={formData.competitionName}
                 onChange={handleChange}
                 placeholder="Contoh: GEMASTIK XVII"
-                className={INPUT_CLASS}
+                className={FIELD}
               />
             </label>
           </div>
@@ -271,11 +272,11 @@ export default function MyAchievements() {
               <span>Penyelenggara Lomba *</span>
               <input
                 type="text"
-                name="organizer"
-                value={formData.organizer}
+                name="competitionOrganizer"
+                value={formData.competitionOrganizer}
                 onChange={handleChange}
                 placeholder="Contoh: Kemendikbudristek"
-                className={INPUT_CLASS}
+                className={FIELD}
               />
             </label>
 
@@ -285,7 +286,7 @@ export default function MyAchievements() {
                 name="level"
                 value={formData.level}
                 onChange={handleChange}
-                className={INPUT_CLASS}
+                className={FIELD}
               >
                 {LEVEL_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -305,7 +306,7 @@ export default function MyAchievements() {
                 value={formData.rank}
                 onChange={handleChange}
                 placeholder="Contoh: Juara 1 / Finalis / Best Paper"
-                className={INPUT_CLASS}
+                className={FIELD}
               />
             </label>
 
@@ -316,7 +317,7 @@ export default function MyAchievements() {
                 name="date"
                 value={formData.date}
                 onChange={handleChange}
-                className={INPUT_CLASS}
+                className={FIELD}
               />
             </label>
           </div>
@@ -329,7 +330,7 @@ export default function MyAchievements() {
               value={formData.description}
               onChange={handleChange}
               placeholder="Ceritakan singkat tentang kompetisi atau kontribusi tim"
-              className={INPUT_CLASS}
+              className={FIELD}
             />
           </label>
 
@@ -342,19 +343,19 @@ export default function MyAchievements() {
                 value={formData.photoUrl}
                 onChange={handleChange}
                 placeholder="https://..."
-                className={INPUT_CLASS}
+                className={FIELD}
               />
             </label>
 
             <label className="flex flex-col gap-1 text-sm">
-              <span>URL Sertifikat</span>
+              <span>URL Sertifikat *</span>
               <input
                 type="url"
                 name="certificateUrl"
                 value={formData.certificateUrl}
                 onChange={handleChange}
                 placeholder="https://..."
-                className={INPUT_CLASS}
+                className={FIELD}
               />
             </label>
           </div>
@@ -397,7 +398,7 @@ export default function MyAchievements() {
                   <div className="flex flex-col gap-1">
                     <h3 className="m-0 text-base">{item.title}</h3>
                     <p className="m-0 text-sm text-fg-secondary">
-                      {[item.competitionName, item.organizer].filter(Boolean).join(' · ')}
+                      {[item.competitionName, item.competitionOrganizer].filter(Boolean).join(' · ')}
                     </p>
                     <p className="m-0 text-xs text-fg-secondary">
                       {[item.rank, item.level, formatDate(item.date ?? item.achievedAt)]
