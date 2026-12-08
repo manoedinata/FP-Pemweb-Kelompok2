@@ -21,12 +21,12 @@ export default function Organizations() {
     let active = true
     Promise.all([
       api('/me/organizations'),
-      api('/me/invitations').catch(() => ({ invitations: [] })),
+      api('/me/invites'),
     ])
       .then(([orgData, inviteData]) => {
         if (!active) return
         setOrganizations(orgData.organizations ?? [])
-        setInvitations(inviteData.invitations ?? [])
+        setInvitations(inviteData.invites ?? [])
       })
       .catch((err) => active && setError(err.message))
       .finally(() => active && setLoading(false))
@@ -44,7 +44,7 @@ export default function Organizations() {
     setInviteError('')
     setRespondingId(invitation.id)
     try {
-      await api(`/invitations/${invitation.id}/${action}`, { method: 'POST' })
+      await api(`/invites/${invitation.id}/${action}`, { method: 'POST' })
       setInvitations((prev) => prev.filter((item) => item.id !== invitation.id))
       if (action === 'accept') {
         const orgData = await api('/me/organizations')
@@ -87,7 +87,7 @@ export default function Organizations() {
                   <div className="flex flex-col gap-0.5">
                     <span className="font-medium">{inv.organization?.name ?? 'Penyelenggara'}</span>
                     <span className="text-sm text-fg-secondary">
-                      Diundang sebagai {inv.role === 'OWNER' ? 'Pemilik' : 'Anggota'}
+                      Diundang oleh {inv.invitedBy?.name ?? 'anggota'}
                     </span>
                   </div>
                 </div>
@@ -103,7 +103,7 @@ export default function Organizations() {
                   <button
                     type="button"
                     disabled={respondingId === inv.id}
-                    onClick={() => respondInvitation(inv, 'reject')}
+                    onClick={() => respondInvitation(inv, 'decline')}
                     className={SECONDARY_BUTTON}
                   >
                     Tolak

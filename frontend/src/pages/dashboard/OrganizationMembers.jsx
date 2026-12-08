@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api.js'
 import Loading from '../../components/Loading.jsx'
-import { INPUT_CLASS, SECONDARY_BUTTON } from '../../components/formClasses.js'
+import { FIELD, SECONDARY_BUTTON } from '../../components/formClasses.js'
 
 export default function OrganizationMembers() {
   const { orgId } = useParams()
@@ -17,14 +17,12 @@ export default function OrganizationMembers() {
 
   useEffect(() => {
     let active = true
-    Promise.all([
-      api(`/organizations/${orgId}/members`),
-      api(`/organizations/${orgId}/invitations`),
-    ])
-      .then(([membersData, invitesData]) => {
+    // one call returns both: { members, invites } (invites are the PENDING ones)
+    api(`/organizations/${orgId}/members`)
+      .then((data) => {
         if (!active) return
-        setMembers(membersData.members ?? [])
-        setInvitations(invitesData.invitations ?? [])
+        setMembers(data.members ?? [])
+        setInvitations(data.invites ?? [])
       })
       .catch((err) => active && setError(err.message))
       .finally(() => active && setLoading(false))
@@ -45,12 +43,12 @@ export default function OrganizationMembers() {
 
     setSubmitting(true)
     try {
-      const data = await api(`/organizations/${orgId}/invitations`, {
+      const data = await api(`/organizations/${orgId}/invites`, {
         method: 'POST',
         body: { email: trimmed },
       })
-      if (data.invitation) {
-        setInvitations((prev) => [data.invitation, ...prev])
+      if (data.invite) {
+        setInvitations((prev) => [...prev, data.invite])
       }
       setEmail('')
       setNotice(`Undangan terkirim ke ${trimmed}`)
@@ -66,8 +64,8 @@ export default function OrganizationMembers() {
     setNotice('')
     setRemovingId(member.id)
     try {
-      await api(`/organizations/${orgId}/members/${member.id}`, { method: 'DELETE' })
-      setMembers((prev) => prev.filter((m) => m.id !== member.id))
+      await api(`/organizations/${orgId}/members/${member.userId}`, { method: 'DELETE' })
+      setMembers((prev) => prev.filter((m) => m.userId !== member.userId))
       setNotice(`${member.user?.name ?? member.name ?? 'Anggota'} dikeluarkan`)
     } catch (err) {
       setError(err.message)
@@ -109,7 +107,7 @@ export default function OrganizationMembers() {
               setError('')
             }}
             placeholder="nama@its.ac.id"
-            className={INPUT_CLASS}
+            className={FIELD}
           />
           <button type="submit" disabled={submitting} className="button shrink-0">
             {submitting ? 'Mengirim...' : 'Undang'}
