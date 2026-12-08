@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
+import Loading from '../components/Loading.jsx'
 
 const AuthContext = createContext(null)
 
@@ -33,7 +34,14 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext value={{ user, loading, login, register, logout, setUser }}>
-      {children}
+      {/* nothing renders until /auth/me answers, so the navbar never shows Login to someone already logged in */}
+      {loading ? (
+        <div className="flex min-h-screen items-center justify-center">
+          <Loading />
+        </div>
+      ) : (
+        children
+      )}
     </AuthContext>
   )
 }
