@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api } from '../../lib/api.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import Loading from '../../components/Loading.jsx'
-import { INPUT_CLASS, SECONDARY_BUTTON } from '../../components/formClasses.js'
+import { FIELD, SECONDARY_BUTTON } from '../../components/formClasses.js'
 
 const STATUS_OPTIONS = [
   { value: 'PENDING', label: 'Menunggu' },
@@ -266,7 +266,7 @@ export default function ActivityRegistrants() {
                 aria-label="Status massal"
                 value={bulkStatus}
                 onChange={(e) => setBulkStatus(e.target.value)}
-                className={INPUT_CLASS}
+                className={FIELD}
               >
                 {STATUS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -280,7 +280,7 @@ export default function ActivityRegistrants() {
                 value={bulkNote}
                 onChange={(e) => setBulkNote(e.target.value)}
                 placeholder="Catatan massal (opsional)"
-                className={INPUT_CLASS}
+                className={FIELD}
               />
 
               <button
@@ -345,7 +345,7 @@ export default function ActivityRegistrants() {
                             handleDraftChange(reg.id, 'organizerNote', e.target.value)
                           }
                           placeholder="Catatan penyelenggara"
-                          className={INPUT_CLASS}
+                          className={FIELD}
                         />
                       </td>
                       <td className="p-3 whitespace-nowrap text-xs text-fg-secondary">
@@ -356,7 +356,7 @@ export default function ActivityRegistrants() {
                           aria-label={`Status untuk ${reg.name}`}
                           value={draft.status}
                           onChange={(e) => handleDraftChange(reg.id, 'status', e.target.value)}
-                          className={INPUT_CLASS}
+                          className={FIELD}
                         >
                           {STATUS_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
