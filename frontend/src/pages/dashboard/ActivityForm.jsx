@@ -1,37 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import api from '../../lib/api'
-import { CATEGORIES } from '../../lib/categories'
-
-const CATEGORY_OPTIONS =
-  Array.isArray(CATEGORIES) && CATEGORIES.length > 0
-    ? CATEGORIES
-    : [
-        { slug: 'event', value: 'EVENT', label: 'Event' },
-        { slug: 'beasiswa', value: 'SCHOLARSHIP', label: 'Beasiswa' },
-        { slug: 'seminar', value: 'SEMINAR', label: 'Seminar' },
-        { slug: 'lomba', value: 'COMPETITION', label: 'Lomba' },
-      ]
-
-const FALLBACK_ACTIVITY = {
-  id: 'act-1',
-  title: 'Seminar Nasional Teknologi',
-  category: 'SEMINAR',
-  posterUrl: 'https://example.com/poster-seminar.png',
-  summary: 'Seminar teknologi informasi untuk mahasiswa.',
-  description: 'Pembahasan mendalam mengenai arsitektur web modern dan AI.',
-  requirements: 'Mahasiswa aktif S1/D3/D4.',
-  startDate: '2026-12-20',
-  endDate: '2026-12-20',
-  location: 'Auditorium Utama / Zoom',
-  registrationEnabled: true,
-  registrationClosed: false,
-  registrationDeadline: '2026-12-18',
-  quota: 150,
-  externalUrl: 'https://example.com/pendaftaran',
-  contact: 'panitia@its.ac.id',
-  registrantsCount: 0,
-}
+import { Link, useNavigate, useParams } from 'react-router'
+import { api } from '../../lib/api.js'
+import { CATEGORIES as CATEGORY_OPTIONS } from '../../lib/categories.js'
 
 const INITIAL_FORM = {
   title: '',
@@ -48,7 +18,7 @@ const INITIAL_FORM = {
   registrationDeadline: '',
   quota: '',
   externalUrl: '',
-  contact: '',
+  contactPerson: '',
 }
 
 function isValidHttpUrl(value) {
@@ -93,15 +63,11 @@ export default function ActivityForm() {
     setLoading(true)
     setError('')
 
-    api
-      .get(`/activities/${encodeURIComponent(activityId)}`)
+    api(`/activities/${encodeURIComponent(activityId)}`)
       .then((res) => {
         if (!active) return
-        const act = res?.activity ?? res?.data?.activity ?? res?.data ?? FALLBACK_ACTIVITY
-        const count =
-          act?.registrantsCount ??
-          act?._count?.registrations ??
-          (Array.isArray(act?.registrations) ? act.registrations.length : 0)
+        const act = res.activity
+        const count = act.registrantsCount ?? act._count?.registrations ?? 0
 
         setRegistrantsCount(Number(count) || 0)
         setFormData({
@@ -119,19 +85,11 @@ export default function ActivityForm() {
           registrationDeadline: toDateInputValue(act.registrationDeadline),
           quota: act.quota !== null && act.quota !== undefined ? String(act.quota) : '',
           externalUrl: act.externalUrl || '',
-          contact: act.contact || '',
+          contactPerson: act.contactPerson || '',
         })
       })
-      .catch(() => {
-        if (!active) return
-        setRegistrantsCount(FALLBACK_ACTIVITY.registrantsCount)
-        setFormData({
-          ...FALLBACK_ACTIVITY,
-          startDate: toDateInputValue(FALLBACK_ACTIVITY.startDate),
-          endDate: toDateInputValue(FALLBACK_ACTIVITY.endDate),
-          registrationDeadline: toDateInputValue(FALLBACK_ACTIVITY.registrationDeadline),
-          quota: String(FALLBACK_ACTIVITY.quota),
-        })
+      .catch((err) => {
+        if (active) setError(err.message)
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -177,8 +135,8 @@ export default function ActivityForm() {
       }
     }
 
-    if (formData.quota !== '' && Number(formData.quota) < 0) {
-      return 'Kuota tidak boleh bernilai negatif.'
+    if (formData.quota !== '' && !(Number.isInteger(Number(formData.quota)) && Number(formData.quota) >= 1)) {
+      return 'Kuota harus bilangan bulat minimal 1, atau kosong untuk tanpa batas.'
     }
 
     return ''
@@ -201,7 +159,7 @@ export default function ActivityForm() {
       registrationDeadline: formData.registrationDeadline || null,
       quota: formData.quota === '' ? null : Number(formData.quota),
       externalUrl: formData.externalUrl.trim() || null,
-      contact: formData.contact.trim(),
+      contactPerson: formData.contactPerson.trim() || null,
     }
   }
 
@@ -217,23 +175,18 @@ export default function ActivityForm() {
     }
 
     const payload = buildPayload()
-    console.log(isEdit ? 'Submit edit kegiatan:' : 'Submit buat kegiatan:', payload)
 
     setSubmitting(true)
     try {
       if (isEdit) {
-        await api.put(`/activities/${encodeURIComponent(activityId)}`, payload)
+        await api(`/activities/${encodeURIComponent(activityId)}`, { method: 'PUT', body: payload })
       } else {
-        await api.post(`/organizations/${encodeURIComponent(orgId)}/activities`, payload)
+        await api(`/organizations/${encodeURIComponent(orgId)}/activities`, { method: 'POST', body: payload })
       }
       navigate(`/dashboard/penyelenggara/${orgId}`)
     } catch (err) {
-      const msg =
-        err?.response?.data?.error ||
-        err?.response?.data?.message ||
-        err?.message ||
-        'API belum tersedia atau gagal menyimpan; data form sudah di-log ke console.'
-      setApiMessage(msg)
+      const fields = Object.values(err.errors ?? {})
+      setError(fields.length ? fields.join(' · ') : err.message)
     } finally {
       setSubmitting(false)
     }
@@ -247,20 +200,16 @@ export default function ActivityForm() {
 
     setTogglingClose(true)
     try {
-      await api.patch(`/activities/${encodeURIComponent(activityId)}`, {
-        registrationClosed: nextClosed,
+      await api(`/activities/${encodeURIComponent(activityId)}`, {
+        method: 'PUT',
+        body: { ...buildPayload(), registrationClosed: nextClosed },
       })
       setFormData((prev) => ({ ...prev, registrationClosed: nextClosed }))
       setApiMessage(
         nextClosed ? 'Pendaftaran kegiatan ditutup.' : 'Pendaftaran kegiatan dibuka kembali.'
       )
     } catch (err) {
-      const msg =
-        err?.response?.data?.error ||
-        err?.response?.data?.message ||
-        err?.message ||
-        'Gagal memperbarui status pendaftaran.'
-      setApiMessage(msg)
+      setError(err.message)
     } finally {
       setTogglingClose(false)
     }
@@ -273,15 +222,10 @@ export default function ActivityForm() {
 
     setDeleting(true)
     try {
-      await api.delete(`/activities/${encodeURIComponent(activityId)}`)
+      await api(`/activities/${encodeURIComponent(activityId)}`, { method: 'DELETE' })
       navigate(`/dashboard/penyelenggara/${orgId}`)
     } catch (err) {
-      const msg =
-        err?.response?.data?.error ||
-        err?.response?.data?.message ||
-        err?.message ||
-        'Gagal menghapus kegiatan.'
-      setApiMessage(msg)
+      setError(err.message)
     } finally {
       setDeleting(false)
     }
@@ -562,14 +506,14 @@ export default function ActivityForm() {
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="contact" className="block text-sm font-medium">
+            <label htmlFor="contactPerson" className="block text-sm font-medium">
               Narahubung / Kontak
             </label>
             <input
-              id="contact"
-              name="contact"
+              id="contactPerson"
+              name="contactPerson"
               type="text"
-              value={formData.contact}
+              value={formData.contactPerson}
               onChange={handleChange}
               placeholder="Email / WA / IG"
               className="w-full rounded-lg border px-3 py-2 text-sm"
