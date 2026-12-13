@@ -18,7 +18,8 @@ function normalizeRegistration(item) {
     name: item.name ?? user.name ?? '-',
     nrp: item.nrp ?? user.nrp ?? '-',
     department: item.department ?? user.department ?? user.departemen ?? '-',
-    organizerNote: item.organizerNote ?? item.note ?? '',
+    note: item.note ?? '',
+    organizerNote: item.organizerNote ?? '',
     createdAt: item.createdAt ?? '',
     status: item.status ?? 'PENDING',
   }
@@ -309,7 +310,8 @@ export default function ActivityRegistrants() {
                   <th className="p-3 font-medium">Nama</th>
                   <th className="p-3 font-medium">NRP</th>
                   <th className="p-3 font-medium">Departemen</th>
-                  <th className="p-3 font-medium">Catatan</th>
+                  <th className="p-3 font-medium">Catatan Pendaftar</th>
+                  <th className="p-3 font-medium">Catatan Penyelenggara</th>
                   <th className="p-3 font-medium">Waktu Daftar</th>
                   <th className="p-3 font-medium">Status</th>
                   <th className="p-3 font-medium">Aksi</th>
@@ -336,6 +338,9 @@ export default function ActivityRegistrants() {
                       <td className="p-3 font-medium">{reg.name}</td>
                       <td className="p-3">{reg.nrp}</td>
                       <td className="p-3">{reg.department}</td>
+                      <td className="p-3 min-w-[200px] whitespace-pre-line text-fg-secondary">
+                        {reg.note || '-'}
+                      </td>
                       <td className="p-3 min-w-[200px]">
                         <input
                           type="text"

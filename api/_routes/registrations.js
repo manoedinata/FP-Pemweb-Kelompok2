@@ -109,6 +109,7 @@ router.get('/activities/:id/registrations', requireAuth, async (req, res, next) 
       select: {
         id: true,
         status: true,
+        note: true,
         organizerNote: true,
         createdAt: true,
         user: {
