@@ -37,7 +37,13 @@ function toDateInputValue(value) {
   return str.length >= 10 ? str.slice(0, 10) : str
 }
 
+// Keyed by activityId so switching between new and edit starts from fresh state instead of resetting it in an effect
 export default function ActivityForm() {
+  const { activityId } = useParams()
+  return <ActivityFormContent key={activityId ?? 'new'} />
+}
+
+function ActivityFormContent() {
   const { orgId, activityId } = useParams()
   const navigate = useNavigate()
   const isEdit = Boolean(activityId)
@@ -52,16 +58,9 @@ export default function ActivityForm() {
   const [registrantsCount, setRegistrantsCount] = useState(0)
 
   useEffect(() => {
-    if (!isEdit) {
-      setFormData(INITIAL_FORM)
-      setRegistrantsCount(0)
-      setLoading(false)
-      return
-    }
+    if (!isEdit) return
 
     let active = true
-    setLoading(true)
-    setError('')
 
     api(`/activities/${encodeURIComponent(activityId)}`)
       .then((res) => {

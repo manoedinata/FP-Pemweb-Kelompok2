@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/authContext.js'
 import FormField from '../components/FormField.jsx'
 import { FIELD, LABEL } from '../components/formClasses.js'
 import { api } from '../lib/api.js'

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { useAuth } from "../auth/AuthContext.jsx";
+import { useAuth } from "../auth/authContext.js";
 import AchievementCard from "../components/AchievementCard.jsx";
 import ActivityCard from "../components/ActivityCard.jsx";
 import HorizontalScroller from "../components/HorizontalScroller.jsx";

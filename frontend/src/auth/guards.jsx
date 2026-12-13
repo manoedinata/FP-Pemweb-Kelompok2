@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useAuth } from './AuthContext.jsx'
+import { useAuth } from './authContext.js'
 import Loading from '../components/Loading.jsx'
 
 // Layout routes: wrap child routes that need a logged-in user / an admin
