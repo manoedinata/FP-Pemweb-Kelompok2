@@ -3,13 +3,9 @@ import { api } from '../../lib/api.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import Loading from '../../components/Loading.jsx'
 import { FIELD, SECONDARY_BUTTON } from '../../components/formClasses.js'
+import { ACHIEVEMENT_LEVELS } from '../../lib/achievements.js'
 
-const LEVEL_OPTIONS = [
-  { value: 'REGIONAL', label: 'Regional / Provinsi' },
-  { value: 'NATIONAL', label: 'Nasional' },
-  { value: 'INTERNATIONAL', label: 'Internasional' },
-  { value: 'UNIVERSITY', label: 'Universitas / Lokal' },
-]
+const LEVEL_OPTIONS = Object.entries(ACHIEVEMENT_LEVELS).map(([value, label]) => ({ value, label }))
 
 const STATUS_META = {
   PENDING: {
@@ -401,7 +397,7 @@ export default function MyAchievements() {
                       {[item.competitionName, item.competitionOrganizer].filter(Boolean).join(' · ')}
                     </p>
                     <p className="m-0 text-xs text-fg-secondary">
-                      {[item.rank, item.level, formatDate(item.date ?? item.achievedAt)]
+                      {[item.rank, ACHIEVEMENT_LEVELS[item.level] ?? item.level, formatDate(item.date ?? item.achievedAt)]
                         .filter(Boolean)
                         .join(' · ')}
                     </p>
