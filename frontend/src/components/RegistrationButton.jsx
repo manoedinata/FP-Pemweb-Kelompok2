@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/authContext.js'
 import { withNext } from '../auth/redirect.js'
 import { api } from '../lib/api.js'
 import { getRegistrationState } from '../lib/registration.js'

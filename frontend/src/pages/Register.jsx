@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/authContext.js'
 import { safeNext, withNext } from '../auth/redirect.js'
 import FormField from '../components/FormField.jsx'
 import Loading from '../components/Loading.jsx'

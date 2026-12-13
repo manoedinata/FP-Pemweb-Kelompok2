@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import Loading from '../components/Loading.jsx'
+import { AuthContext } from './authContext.js'
 
-const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -44,8 +44,4 @@ export function AuthProvider({ children }) {
       )}
     </AuthContext>
   )
-}
-
-export function useAuth() {
-  return useContext(AuthContext)
 }

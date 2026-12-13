@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth } from '../auth/authContext.js'
 import { api } from '../lib/api.js'
 import { BookmarksContext } from './bookmarksContext.js'
 
